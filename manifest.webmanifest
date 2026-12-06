@@ -1,0 +1,13 @@
+{
+  "name": "APP ISTAL — VIỆN KH&CN VÀ PHÁP LUẬT",
+  "short_name": "APP ISTAL",
+  "start_url": "/app-istal/",
+  "scope": "/app-istal/",
+  "display": "standalone",
+  "background_color": "#070e1c",
+  "theme_color": "#081122",
+  "icons": [
+    {"src": "https://agent.khoahocvaphapluat.vn/webhook/istal-logo-icon.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "https://agent.khoahocvaphapluat.vn/webhook/istal-logo-icon.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
