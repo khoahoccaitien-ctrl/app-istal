@@ -813,7 +813,7 @@
         </div>
         <div id="liveVoiceStatus" style="margin-top:10px;font-size:14px;font-weight:700;color:#fde047;min-height:22px;">🎙️ Đang kết nối Micro...</div>
         <div id="liveVoiceTranscript" style="margin:12px auto;background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:14px;padding:12px;font-size:13.5px;line-height:1.5;color:#e2e8f0;min-height:64px;max-height:165px;overflow-y:auto;text-align:left;">
-          Nhấn <b>Cho phép Micro</b> khi trình duyệt hỏi rồi nói tự nhiên như nói chuyện bình thường (Ví dụ: <i>"Hôm nay có khách mới chưa em?"</i>).
+          <b>Anti:</b> Xin kính chào Viện trưởng, Viện trưởng có điều gì chỉ đạo ạ ?
         </div>
         <div style="display:flex;gap:8px;margin-top:8px;">
           <button type="button" onclick="finishSpeakingAndSendNow()" style="flex:1;padding:10px 14px;border-radius:12px;border:none;background:linear-gradient(135deg,#facc15,#eab308);color:#050a14;font-weight:800;cursor:pointer;">✅ Nói Xong — Gửi Anti Ngay</button>
@@ -3371,8 +3371,19 @@
       meterRaf: null,
       hadSpeech: false,
       lastLoudAt: 0,
-      startedAt: 0
+      startedAt: 0,
+      greetingDataUrl: ''
     };
+
+    const EXACT_LIVE_GREETING = 'Xin kính chào Viện trưởng, Viện trưởng có điều gì chỉ đạo ạ ?';
+
+    async function preloadLiveGreeting() {
+      try {
+        const res = await callApi({ action: 'v3_live_greeting' });
+        if (res && res.ok && res.audioDataUrl) LIVE_VOICE.greetingDataUrl = res.audioDataUrl;
+      } catch (_) {}
+    }
+    setTimeout(preloadLiveGreeting, 900);
 
     function _unlockMobileAudio() {
       if (!LIVE_VOICE.audioEl) {
@@ -3387,10 +3398,55 @@
     async function openLiveVoiceMode() {
       _unlockMobileAudio();
       LIVE_VOICE.active = true;
+      LIVE_VOICE.speaking = true;
       const ov = document.getElementById('liveVoiceOverlay');
       if (ov) ov.classList.remove('hidden');
-      _setLiveOrbState('listening', '🎙️ Đang kết nối Micro của thiết bị...');
-      await _ensureRealMicAndStartRecording();
+      _setLiveOrbState(
+        'speaking',
+        '🔊 ' + EXACT_LIVE_GREETING,
+        '<b>Anti:</b> ' + EXACT_LIVE_GREETING
+      );
+
+      let micStarted = false;
+      async function _beginListeningAfterGreeting() {
+        if (micStarted || !LIVE_VOICE.active) return;
+        micStarted = true;
+        LIVE_VOICE.speaking = false;
+        await _ensureRealMicAndStartRecording();
+      }
+
+      const guardTimer = setTimeout(_beginListeningAfterGreeting, 5200);
+      try {
+        let gAudio = LIVE_VOICE.greetingDataUrl;
+        if (!gAudio) {
+          const gr = await callApi({ action: 'v3_live_greeting' });
+          if (gr && gr.ok && gr.audioDataUrl) {
+            gAudio = gr.audioDataUrl;
+            LIVE_VOICE.greetingDataUrl = gAudio;
+          }
+        }
+        if (gAudio && LIVE_VOICE.audioEl && LIVE_VOICE.active) {
+          LIVE_VOICE.audioEl.src = gAudio;
+          LIVE_VOICE.audioEl.onended = function() {
+            clearTimeout(guardTimer);
+            _beginListeningAfterGreeting();
+          };
+          await LIVE_VOICE.audioEl.play();
+          return;
+        }
+        if (window.speechSynthesis && LIVE_VOICE.active) {
+          const u = new SpeechSynthesisUtterance(EXACT_LIVE_GREETING);
+          u.lang = 'vi-VN';
+          u.onend = function() {
+            clearTimeout(guardTimer);
+            _beginListeningAfterGreeting();
+          };
+          window.speechSynthesis.speak(u);
+          return;
+        }
+      } catch (_) {}
+      clearTimeout(guardTimer);
+      await _beginListeningAfterGreeting();
     }
 
     function _releaseMicHardware() {
