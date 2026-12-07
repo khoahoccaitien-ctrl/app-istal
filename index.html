@@ -4149,7 +4149,20 @@
       showToast('📊 Đang đọc CPC / CTR / Funding Source từ Meta Ads API...');
       const res = await callApi({ action: 'v2_meta_ads_insights' });
       if (res && res.live) {
-        addChatMessage('ANTI', '📊 <b>BÁO CÁO META ADS TẦNG 2 (' + _escHtml(res.adAccountId) + '):</b>\n• <b>Funding Source (Thẻ BM):</b> <code>' + _escHtml(res.fundingSourceDisplay) + '</code>\n• ' + (res.cmoOptimizationAdvice || []).map(_escHtml).join('\n• '), '', '', 'Meta Ads Live');
+        const camps = (res.campaigns || []).slice(0, 3).map(function(c) {
+          return '  - ' + _escHtml(c.name) + ' (' + _escHtml(c.status) + '): CTR ' + _escHtml(c.ctr) + '% · ' + _escHtml(c.clicks) + ' clicks';
+        }).join('\n');
+        addChatMessage(
+          'ANTI',
+          '📊 <b>BÁO CÁO META ADS TẦNG 2 (' + _escHtml(res.adAccountId) + ' — ' + _escHtml(res.accountName || '') + '):</b>\n' +
+          '• <b>Thẻ thanh toán trực tiếp:</b> <code>' + _escHtml(res.fundingSourceDisplay) + '</code>\n' +
+          '• <b>Cam kết 0% phí trung gian:</b> ' + _escHtml(res.zeroMiddlemanFeeNote || 'Trực tiếp Meta Graph Marketing API') + '\n' +
+          (camps ? ('• <b>Chiến dịch gần nhất:</b>\n' + camps + '\n') : '') +
+          '• ' + (res.cmoOptimizationAdvice || []).map(_escHtml).join('\n• '),
+          '',
+          '',
+          'Meta Ads Live'
+        );
       } else {
         addChatMessage('ANTI', '⚠️ <b>Chưa đọc được Meta Ads Insights:</b> ' + _escHtml((res && res.error) || 'Cần cấp quyền ads_management & ads_read tại cổng ?meta_connect=1'), '', '', 'Thiếu quyền Ads');
       }
@@ -4168,20 +4181,21 @@
         'ANTI',
         '🔌🔎 <b>XÁC NHẬN TRUNG THỰC KẾT NỐI META AI, FACEBOOK, ZALO &amp; TIKTOK:</b>\n\n' +
         '• <b>1. Meta AI &amp; Meta Graph API:</b> ' + _escHtml(audit.metaAiExplanation || '') + '\n' +
-        '• ' + dot(ml.live) + ' <b>Meta Llama-4 API (api.llama.com):</b> ' + _escHtml(ml.note || '') + '\n' +
+        '• ' + dot(ml.live) + ' <b>Meta Llama API (api.llama.com):</b> ' + _escHtml(ml.note || '') + '\n' +
         (fb.fbUserName ? ('• 👤 <b>Chủ Token đang lưu:</b> ' + _escHtml(fb.fbUserName) + ' · Quyền đã cấp: <code>' + _escHtml(grantedStr) + '</code>' + declinedStr + '\n') : '') +
         '• ' + dot(fb.pageLive) + ' <b>Fanpage FB:</b> ' + (fb.pageLive ? ('ĐANG SỐNG (' + _escHtml(fb.pageName) + ')') : _escHtml(fb.pageError)) + '\n' +
-        '• ' + dot(fb.inboxMessaging) + ' <b>Trả lời Tin nhắn Messenger:</b> ' + (fb.inboxMessaging ? 'SỐNG' : 'CHƯA CÓ QUYỀN (<code>pages_messaging</code> bị declined/chưa cấp)') + '\n' +
-        '• ' + dot(fb.postCommentsRead) + ' <b>Quản lý Bình luận Bài viết FB:</b> ' + (fb.postCommentsRead ? 'SỐNG' : 'CHƯA CẤP QUYỀN (<code>pages_read_user_content</code>)') + '\n' +
-        '• ' + dot(fb.adsManagerApi) + ' <b>Meta Ads Manager:</b> ' + (fb.adsManagerApi ? 'SỐNG' : ('CHƯA BẬT (' + _escHtml(fb.adsError || 'Thiếu quyền ads_management') + ')')) + '\n' +
+        '• ' + dot(fb.inboxMessaging) + ' <b>Trả lời Tin nhắn Messenger:</b> ' + (fb.inboxMessaging ? 'SỐNG 100% (<code>pages_messaging</code> đã cấp)' : 'CHƯA CÓ QUYỀN (<code>pages_messaging</code>)') + '\n' +
+        '• ' + dot(fb.postsReadReply || fb.videoComments) + ' <b>Quản lý Bài viết &amp; Video FB:</b> ' + (fb.postsReadReply ? 'SỐNG (Đăng bài/Video &amp; đọc bình luận Video)' : 'CHƯA CẤP QUYỀN') +
+        (fb.postCommentsRead ? ' · Đọc full comment Bài viết SỐNG' : ' · (Comment bài viết thường cần thêm App Review <code>pages_read_user_content</code>)') + '\n' +
+        '• ' + dot(fb.adsManagerApi) + ' <b>Meta Ads Manager (0% phí trung gian):</b> ' + (fb.adsManagerApi ? ('SỐNG 100% (' + _escHtml(fb.adAccountId || '') + ' · Thẻ: ' + _escHtml(fb.fundingSourceId || 'BM') + ')') : ('CHƯA BẬT (' + _escHtml(fb.adsError || 'Thiếu quyền ads_management') + ')')) + '\n' +
         '• ' + dot(z.live) + ' <b>Zalo OA Viện (0965.498.222 — Gói Cơ Bản):</b> ' + _escHtml(z.note || '') + '\n\n' +
         '<div style="background:#081226;border:1px solid #38bdf8;border-radius:10px;padding:9px;margin-top:6px;">' +
-          '<b style="color:#7dd3fc;font-size:12px;">📲 LINK GỬI CHO CHỊ ĐÀO BẤM ĐỂ KẾT NỐI ZALO VIỆN VỚI APP:</b>' +
+          '<b style="color:#7dd3fc;font-size:12px;">📲 LINK KẾT NỐI ZALO VIỆN (0965.498.222) VỚI APP:</b>' +
           '<input id="zaloLinkShareBox" readonly value="' + _escHtml(zaloPortal) + '" style="width:100%;box-sizing:border-box;margin:5px 0;padding:7px;border-radius:6px;border:1px solid #475569;background:#020617;color:#fde047;font-size:11.5px;font-family:monospace;" />' +
-          '<button type="button" onclick="copyTextEl(\'zaloLinkShareBox\', this)" class="action-btn primary-emerald"><span>📋 Copy Link Kết Nối Zalo Cho Chị Đào</span><span>Copy Link</span></button>' +
+          '<button type="button" onclick="copyTextEl(\'zaloLinkShareBox\', this)" class="action-btn primary-emerald"><span>📋 Copy Link Kết Nối Zalo OA</span><span>Copy Link</span></button>' +
         '</div>',
         '<a href="' + _escHtml(metaPortal) + '" target="_blank" class="action-btn primary-gold" style="text-decoration:none;"><span>🔑 Mở Cổng Bấm 1-Chạm Kết Nối Meta / Ads ↗</span><span>Mở cổng Meta ➤</span></a>' +
-        '<a href="' + _escHtml(zaloPortal) + '" target="_blank" class="action-btn" style="text-decoration:none;"><span>💬 Mở Trang Kết Nối Zalo OA (Cho Đào) ↗</span><span>Mở trang Zalo ➤</span></a>' +
+        '<a href="' + _escHtml(zaloPortal) + '" target="_blank" class="action-btn" style="text-decoration:none;"><span>💬 Mở Trang Kết Nối Zalo OA ↗</span><span>Mở trang Zalo ➤</span></a>' +
         '<button type="button" onclick="checkLiveMetaAdsInChat()" class="action-btn"><span>📊 Đọc Meta Ads &amp; Funding Source (Tầng 2)</span><span>Kiểm tra Ads ➤</span></button>',
         '',
         'Kiểm chứng API thật'
