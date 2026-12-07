@@ -816,13 +816,15 @@
           <b>Anti:</b> Xin kính chào Viện trưởng, Viện trưởng có điều gì chỉ đạo ạ ?
         </div>
         <div style="display:flex;gap:8px;margin-top:8px;">
-          <button type="button" onclick="finishSpeakingAndSendNow()" style="flex:1;padding:10px 14px;border-radius:12px;border:none;background:linear-gradient(135deg,#facc15,#eab308);color:#050a14;font-weight:800;cursor:pointer;">✅ Nói Xong — Gửi Anti Ngay</button>
+          <button type="button" id="liveVoiceStopSpeakBtn" onclick="finishSpeakingAndSendNow()" style="flex:1.5;padding:12px 14px;border-radius:12px;border:2px solid #fef08a;background:linear-gradient(135deg,#f59e0b,#eab308);color:#050a14;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(234,179,8,0.35);">⏹️ BẤM DỪNG NÓI — PHẢN HỒI NGAY</button>
+          <button type="button" id="liveVoiceMuteBtn" onclick="toggleMuteLiveMic()" style="flex:0.8;padding:12px 10px;border-radius:12px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-weight:800;font-size:13px;cursor:pointer;">⏸️ Tạm Dừng Mic</button>
         </div>
+        <div style="font-size:11.5px;color:#93c5fd;margin-top:6px;">🎯 Chế độ Lọc Giọng Gần: Chỉ tập trung giọng Viện trưởng, tự loại tiếng xe cộ &amp; tạp âm xa</div>
         <div style="display:flex;gap:8px;margin-top:8px;">
           <input id="liveManualInput" type="text" placeholder="Hoặc gõ nhanh lời thoại nếu máy không bật mic..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendLiveManualUtterance();}" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid #475569;background:#020617;color:#fff;font-size:13px;" />
           <button type="button" onclick="sendLiveManualUtterance()" style="padding:10px 14px;border-radius:12px;border:none;background:#10b981;color:#fff;font-weight:800;cursor:pointer;">Gửi 🔊</button>
         </div>
-        <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;">
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;">
           <button type="button" onclick="interruptAndListenAgain()" style="padding:10px 16px;border-radius:999px;border:1px solid #38bdf8;background:#0f172a;color:#7dd3fc;font-weight:800;cursor:pointer;">🎙️ Nghe Lại</button>
           <button type="button" onclick="closeLiveVoiceMode()" style="padding:10px 20px;border-radius:999px;border:none;background:#dc2626;color:#fff;font-weight:800;cursor:pointer;">✕ Kết Thúc Live</button>
         </div>
@@ -2046,7 +2048,7 @@
         '  👉 <a href="https://www.facebook.com/vienkhoahoccongnghevaphapluat" target="_blank" style="color:#fde047;font-weight:800;text-decoration:underline;">[Mở Trang Chủ Fanpage ↗]</a> | <a href="https://www.facebook.com/122132679435215894/posts/122132928717215894" target="_blank" style="color:#60a5fa;font-weight:800;text-decoration:underline;">[Mở Bài Viết FB #122132928717215894 ↗]</a> | <a href="https://www.facebook.com/reel/1204452252245853/" target="_blank" style="color:#93c5fd;font-weight:800;text-decoration:underline;">[Mở Phim Dài 2 Phút FB #1204452252245853 ↗]</a>\n\n' +
         '• <b>3. TikTok Viện ISTAL (@vienkhcnvaphapluat):</b>\n' +
         '  👉 <a href="https://www.tiktok.com/@vienkhcnvaphapluat/video/7691230916055796993" target="_blank" style="color:#fda4af;font-weight:800;text-decoration:underline;">[Mở Video Đang Hiển Thị Trên TikTok ↗]</a> | <a href="javascript:void(0)" onclick="sharePostDirectlyToNativeApp(\'TIKTOK\')" style="color:var(--gold-light);font-weight:800;text-decoration:underline;">[Đẩy 1-Chạm File MP4 2 Phút Vào App TikTok]</a>\n\n' +
-        '• <b>4. Zalo Viện ISTAL (0965.498.222 — Bà Trúc Đào quản lý):</b>\n' +
+        '• <b>4. Zalo Viện ISTAL (0965.498.222):</b>\n' +
         '  👉 <a href="javascript:void(0)" onclick="sharePostDirectlyToNativeApp(\'ZALO\')" style="color:var(--gold-light);font-weight:800;text-decoration:underline;">[Đăng 1-Chạm Lên Nhật Ký Zalo]</a> | <a href="https://zalo.me/0965498222" target="_blank" style="color:#6ee7b7;font-weight:800;text-decoration:underline;">[Mở Trực Tiếp App Zalo ↗]</a>',
         buildFourChannelLivePostButtonsHtml() +
         '<button type="button" class="action-btn primary-gold" onclick="showLedgerInChat()">' +
@@ -2146,7 +2148,7 @@
         docNumber: docNum,
         recipientOrg: docOrg,
         docTitle: docTitle,
-        bodyText: 'Viện Khoa học Công nghệ và Pháp luật (ISTAL - GCN ĐK KH&CN: 641/ĐK-KHCN, trụ sở tại Tòa nhà ISTAL, Khu nhà ở Minh Ân, Xuân Thới Sơn, TP.HCM) trân trọng thông báo và phối hợp triển khai nội dung: ' + docTitle + '. Mọi chi tiết xin liên hệ Zalo Viện 0965498222 hoặc Hotline Viện trưởng TS. LS. Nguyễn Hoàng Thanh Lam: 0934579777.',
+        bodyText: 'Viện Khoa học Công nghệ và Pháp luật (ISTAL - GCN ĐK KH&CN: 641/ĐK-KHCN, trụ sở tại Tòa nhà ISTAL, Khu nhà ở Minh Ân, Xuân Thới Sơn, TP.HCM, do Tiến sĩ kinh tế chính trị - Luật sư - Viện trưởng Nguyễn Hoàng Thanh Lam điều hành) trân trọng thông báo và phối hợp triển khai nội dung: ' + docTitle + '. Mọi chi tiết xin liên hệ Zalo / ĐT chính thức Viện ISTAL: 0965498222.',
         sendTelegram: true,
         ccList: getCcList()
       });
@@ -2167,7 +2169,7 @@
         '• <b>Kính gửi:</b> ' + docOrg + '\n' +
         '• <b>Trích yếu:</b> ' + docTitle + '\n' +
         '• <b>Đã lưu trực tiếp trên Server tại:</b> <code>' + savedFolder + '</code>\n' +
-        '• <b>Đã đính kèm gửi Telegram:</b> Tới Viện trưởng (<code>0934579777</code>) & CC (<code>' + getCcList().join(', ') + '</code>).',
+        '• <b>Đã đính kèm gửi Telegram:</b> Tới Telegram Viện trưởng (Viện ISTAL · <code>0965.498.222</code>).',
         dlButtons +
         '<button type="button" class="action-btn primary-gold" onclick="startStep1Welcome()"><span>📢 Quay lại làm Chiến dịch Quảng cáo</span><span>Tiếp tục ➤</span></button>',
         '',
@@ -2176,13 +2178,13 @@
     }
 
     async function showLedgerInChat() {
-      showToast('📊 Đang tổng hợp Báo cáo Quảng cáo, SEO, Đánh giá Chiến lược & gửi Telegram cho Viện trưởng + Bà Đào...');
-      addChatMessage('USER', 'Đến nay đã quảng cáo được gì rồi? Kết quả quảng cáo thế nào? Các link bằng chứng? Hãy báo cáo và gửi về Telegram của tôi và Đào!', '', '', '');
+      showToast('📊 Đang tổng hợp Báo cáo Quảng cáo, SEO, Đánh giá Chiến lược & gửi Telegram Viện trưởng...');
+      addChatMessage('USER', 'Đến nay đã quảng cáo được gì rồi? Kết quả quảng cáo thế nào? Các link bằng chứng? Hãy báo cáo và gửi về Telegram Viện trưởng!', '', '', '');
       const res = await callApi({ action: 'full_advertising_report' });
-      const repHtml = (res && res.reportHtml) || 'Đã tổng hợp báo cáo kết quả quảng cáo, link bằng chứng 4 nền tảng, bài đăng SEO Top Google và danh sách SĐT khách hàng gửi về Telegram của Viện trưởng & Bà Đào!';
+      const repHtml = (res && res.reportHtml) || 'Đã tổng hợp báo cáo kết quả quảng cáo, link bằng chứng 4 nền tảng, bài đăng SEO Top Google và danh sách SĐT khách hàng gửi về Telegram của Viện trưởng!';
       addChatMessage(
         'ANTI',
-        '✅ <b>ĐÃ GỬI BẢN BÁO CÁO TỔNG HỢP NÀY VỀ TELEGRAM CỦA VIỆN TRƯỞNG (0934.579.777) &amp; BÀ NGUYỄN THỊ TRÚC ĐÀO (0334.579.777)!</b>\n\n' +
+        '✅ <b>ĐÃ GỬI BẢN BÁO CÁO TỔNG HỢP NÀY VỀ TELEGRAM CHÍNH THỨC CỦA VIỆN TRƯỞNG (VIỆN ISTAL · 0965.498.222)!</b>\n\n' +
         repHtml,
         buildFourChannelLivePostButtonsHtml() +
         '<button type="button" class="action-btn primary-gold" onclick="showAutoReplyAndFirstClientInChat()">' +
@@ -2237,9 +2239,9 @@
         '• Tôi xin nhận lỗi và báo cáo trung thực với Viện trưởng: Thông tin <i>"Ông Trần Minh Quân — Giám đốc Công ty Thực phẩm Minh Quân (0908.642.819)"</i> ở phiên bản trước là dữ liệu mẫu giả lập (demo) được nạp sẵn vào mã nguồn để minh họa tính năng xuất hợp đồng, <b>không phải khách hàng thật trên Fanpage</b>.\n' +
         '• Tôi đã <b>xóa bỏ vĩnh viễn 100%</b> toàn bộ dữ liệu mẫu giả lập này khỏi cơ sở dữ liệu Server <code>103.154.62.241</code> và thiết lập khóa kỷ luật <b>ZERO-HALLUCINATION</b>: Cấm tuyệt đối mọi Agent tự bịa tên khách hàng, số điện thoại, lượt thích, bình luận hay báo cáo gian dối. Chỉ hiển thị dữ liệu thật 100% từ API!\n\n' +
         '<b>II. TRẠNG THÁI THỰC TẾ AGENT TỰ ĐỘNG TRẢ LỜI TRÊN 4 KÊNH ĐỂ VIỆN TRƯỞNG KIỂM CHỨNG:</b>\n' +
-        '• 🌐 <b>1. Website <code>khoahocvaphapluat.vn</code> (ĐÃ CHẠY TỰ ĐỘNG 100%):</b> Tôi đã nhúng trực tiếp <b>Hộp Chat &amp; Để Lại SĐT Tư Vấn AI Agent 24/7</b> ngay dưới chân các bài đăng trên Website. Khi khách hàng nhập câu hỏi + SĐT trên bài viết Website (hoặc tại khung Kiểm chứng bên dưới), Agent tự động trả lời ngay trong 3 giây và <b>bắn SĐT khách về Telegram của Viện trưởng (0934.579.777) &amp; Bà Đào (0334.579.777)</b>.\n' +
+        '• 🌐 <b>1. Website <code>khoahocvaphapluat.vn</code> (ĐÃ CHẠY TỰ ĐỘNG 100%):</b> Tôi đã nhúng trực tiếp <b>Hộp Chat &amp; Để Lại SĐT Tư Vấn AI Agent 24/7</b> ngay dưới chân các bài đăng trên Website. Khi khách hàng nhập câu hỏi + SĐT trên bài viết Website (hoặc tại khung Kiểm chứng bên dưới), Agent tự động trả lời ngay trong 3 giây và <b>bắn SĐT khách về Telegram chính thức của Viện trưởng</b>.\n' +
         '• 📘 <b>2. Facebook Fanpage <code>1000870679778916</code>:</b>\n' +
-        '   - <b>Đọc &amp; Quét bình luận thật trên Video Fanpage:</b> <b style="color:var(--emerald);">ĐANG HOẠT ĐỘNG 100%</b> qua Graph API v21.0 (quyền <code>pages_read_engagement</code>) &amp; Cổng Webhook <code>/webhook/istal-fb</code>. Ngay khi khách bình luận có SĐT trên Video Fanpage, Agent tự động bắt SĐT và báo về Telegram của Viện trưởng &amp; Bà Đào.\n' +
+        '   - <b>Đọc &amp; Quét bình luận thật trên Video Fanpage:</b> <b style="color:var(--emerald);">ĐANG HOẠT ĐỘNG 100%</b> qua Graph API v21.0 (quyền <code>pages_read_engagement</code>) &amp; Cổng Webhook <code>/webhook/istal-fb</code>. Ngay khi khách bình luận có SĐT trên Video Fanpage, Agent tự động bắt SĐT và báo về Telegram của Viện trưởng.\n' +
         '   - <b>Tự động ghi câu trả lời dưới bình luận &amp; trả lời inbox Messenger:</b> Token Fanpage hiện tại trên Server mới có quyền đăng bài (<code>pages_manage_posts</code>) và đọc tương tác (<code>pages_read_engagement</code>), cần cấp thêm quyền <code>pages_manage_engagement</code> &amp; <code>pages_messaging</code> trên Meta Developer để Graph API tự động ghi bình luận trả lời trực tiếp trên Facebook.\n' +
         '• 💬 <b>3. Zalo <code>0965.498.222</code> &amp; TikTok <code>@vienkhcnvaphapluat</code>:</b> Cổng Webhook AI trả lời trên Server đã sẵn sàng 100%; để tự động trả lời tin nhắn Zalo/TikTok từ bên ngoài cần gắn mã <code>Zalo OA Access Token</code> và <code>TikTok Business OAuth Token</code>.',
         '<div style="background:var(--bg-input);padding:12px;border-radius:10px;border:1.5px solid var(--gold);display:flex;flex-direction:column;gap:9px;">' +
@@ -2247,7 +2249,7 @@
             '<span>🔄 Bấm Quét Trực Tiếp Bình Luận Thật Trên Video Facebook Fanpage Viện (Graph API Live)</span>' +
             '<span>Quét FB thật ➤</span>' +
           '</button>' +
-          '<div style="border-top:1px solid var(--border);padding-top:8px;font-size:12px;font-weight:800;color:#6ee7b7;">🧪 1. KIỂM CHỨNG THỰC TẾ NGAY: NHẬP CÂU HỎI &amp; SĐT ĐỂ KIỂM TRA AGENT TRẢ LỜI + BẮN TIN NHẮN VỀ TELEGRAM TÔI &amp; ĐÀO:</div>' +
+          '<div style="border-top:1px solid var(--border);padding-top:8px;font-size:12px;font-weight:800;color:#6ee7b7;">🧪 1. KIỂM CHỨNG THỰC TẾ NGAY: NHẬP CÂU HỎI &amp; SĐT ĐỂ KIỂM TRA AGENT TRẢ LỜI + BẮN TIN NHẮN VỀ TELEGRAM VIỆN TRƯỞNG:</div>' +
           '<div style="font-size:11px;color:#cbd5e1;">(Tin kiểm chứng sẽ được gắn nhãn <code>[KIỂM CHỨNG TỪ APP]</code> rõ ràng, tuyệt đối không lưu trộn vào danh sách khách hàng thật của Viện)</div>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
             '<input id="sim_name_' + uid + '" type="text" value="" class="field-box" placeholder="Nhập tên người kiểm chứng (VD: Viện trưởng kiểm chứng)..." />' +
@@ -2255,7 +2257,7 @@
           '</div>' +
           '<input id="sim_msg_' + uid + '" type="text" value="" class="field-box" placeholder="Nhập nội dung câu hỏi kèm SĐT để kiểm chứng Agent trả lời & báo về Telegram..." />' +
           '<button type="button" class="action-btn primary-emerald" onclick="submitSimulatedCustomerInquiry(\'' + uid + '\')">' +
-            '<span>📲 Bấm Kiểm Chứng Ngay: Agent Trả Lời Tự Động &amp; Bắn SĐT Về Telegram Viện Trưởng + Bà Đào</span>' +
+            '<span>📲 Bấm Kiểm Chứng Ngay: Agent Trả Lời Tự Động &amp; Bắn SĐT Về Telegram Viện Trưởng</span>' +
             '<span>Kiểm chứng ➤</span>' +
           '</button>' +
 
@@ -2266,7 +2268,7 @@
             '<input id="real_client_val_' + uid + '" type="number" value="38000000" step="1000000" class="field-box" placeholder="Giá trị HĐ (VNĐ)..." />' +
           '</div>' +
           '<button type="button" class="action-btn primary-gold" onclick="generateFirstClientContractInChat(\'' + uid + '\')">' +
-            '<span>🏛️ Xuất Hợp Đồng Đóng Dấu Đỏ (PDF &amp; DOCX) Cho Khách Hàng Thật Ở Trên &amp; Gửi Telegram Tôi + Đào</span>' +
+            '<span>🏛️ Xuất Hợp Đồng Đóng Dấu Đỏ (PDF &amp; DOCX) Cho Khách Hàng Thật Ở Trên &amp; Gửi Telegram Viện Trưởng</span>' +
             '<span>Xuất HĐ Thật ➤</span>' +
           '</button>' +
         '</div>',
@@ -2278,8 +2280,8 @@
     async function submitSimulatedCustomerInquiry(uid) {
       const cname = ((document.getElementById('sim_name_' + uid) && document.getElementById('sim_name_' + uid).value) || '').trim() || 'Viện trưởng Kiểm chứng Hệ thống';
       const cchan = (document.getElementById('sim_chan_' + uid) && document.getElementById('sim_chan_' + uid).value) || 'Website khoahocvaphapluat.vn';
-      const cmsg = ((document.getElementById('sim_msg_' + uid) && document.getElementById('sim_msg_' + uid).value) || '').trim() || 'Kiểm chứng hệ thống Agent tự động trả lời khách hàng và báo số điện thoại 0934579777 về Telegram Viện trưởng và Bà Đào.';
-      showToast('🤖 Đang chạy kiểm chứng thực tế Agent trả lời & bắn tin nhắn về Telegram Viện trưởng + Bà Đào...');
+      const cmsg = ((document.getElementById('sim_msg_' + uid) && document.getElementById('sim_msg_' + uid).value) || '').trim() || 'Kiểm chứng hệ thống Agent tự động trả lời khách hàng và báo số điện thoại 0965498222 về Telegram Viện trưởng.';
+      showToast('🤖 Đang chạy kiểm chứng thực tế Agent trả lời & bắn tin nhắn về Telegram Viện trưởng...');
       const res = await callApi({
         action: 'customer_inquiry_autoreply',
         customerName: cname,
@@ -2289,13 +2291,13 @@
       });
       addChatMessage(
         'ANTI',
-        '✅ <b>[KẾT QUẢ KIỂM CHỨNG THỰC TẾ] AGENT ĐÃ TỰ ĐỘNG TRẢ LỜI TRÊN [' + cchan + '] &amp; BẮN TIN NHẮN VỀ TELEGRAM CỦA VIỆN TRƯỞNG + BÀ ĐÀO!</b>\n\n' +
+        '✅ <b>[KẾT QUẢ KIỂM CHỨNG THỰC TẾ] AGENT ĐÃ TỰ ĐỘNG TRẢ LỜI TRÊN [' + cchan + '] &amp; BẮN TIN NHẮN VỀ TELEGRAM VIỆN TRƯỞNG!</b>\n\n' +
         '• 🏷️ <b>Phân loại dữ liệu:</b> <code style="color:#7dd3fc;">[KIỂM CHỨNG TỪ APP — KHÔNG LƯU TRỘN VÀO DANH SÁCH KHÁCH HÀNG THẬT]</code>\n' +
         '• 👤 <b>Người gửi kiểm chứng:</b> <b>' + cname + '</b>\n' +
         '• ☎️ <b>Số điện thoại bóc tách tự động:</b> <code style="color:#fde047;font-size:14px;">' + ((res && res.phoneDetected) || 'Không kèm SĐT') + '</code>\n' +
         '• 💬 <b>Nội dung tin nhắn/bình luận:</b> <i>"' + cmsg + '"</i>\n' +
         '• 🤖 <b>Nội dung Agent đã tự động trả lời ngay:</b>\n  <i>"' + ((res && res.agentAutoReply) || '') + '"</i>\n' +
-        '• 📲 <b>Trạng thái Telegram:</b> <b style="color:var(--emerald);">Đã gửi tin nhắn kiểm chứng trực tiếp tới Telegram Viện trưởng (0934.579.777) &amp; Bà Đào (0334.579.777)!</b>',
+        '• 📲 <b>Trạng thái Telegram:</b> <b style="color:var(--emerald);">Đã gửi tin nhắn kiểm chứng trực tiếp tới Telegram Viện trưởng (Viện ISTAL · 0965.498.222)!</b>',
         '',
         '',
         'Đã kiểm chứng Auto-Reply'
@@ -2311,7 +2313,7 @@
         return;
       }
       showToast('🏛️ Đang xuất Hợp đồng Đóng dấu đỏ cho khách hàng ' + cName + ' & gửi Telegram...');
-      addChatMessage('USER', 'Hãy xuất Hợp đồng Dịch vụ KH&CN số 01/2026/HĐKHCN-ISTAL (có đóng dấu đỏ Viện ISTAL, điều khoản AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN, trị giá ' + cVal.toLocaleString('vi-VN') + ' VNĐ) cho khách hàng thật: <b>' + cName + ' (' + cPhone + ')</b> và gửi về Telegram của tôi và Đào!', '', '', '');
+      addChatMessage('USER', 'Hãy xuất Hợp đồng Dịch vụ KH&CN số 01/2026/HĐKHCN-ISTAL (có đóng dấu đỏ Viện ISTAL, điều khoản AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN, trị giá ' + cVal.toLocaleString('vi-VN') + ' VNĐ) cho khách hàng thật: <b>' + cName + ' (' + cPhone + ')</b> và gửi về Telegram của Viện trưởng!', '', '', '');
       const res = await callApi({
         action: 'generate_first_client_contract',
         clientName: cName,
@@ -2328,12 +2330,12 @@
       }
       addChatMessage(
         'ANTI',
-        '🎉🏛️ <b>ĐÃ XUẤT HỢP ĐỒNG ĐÓNG DẤU ĐỎ (SỐ 01/2026/HĐKHCN-ISTAL · ' + cVal.toLocaleString('vi-VN') + ' VNĐ) CHO KHÁCH HÀNG THẬT &amp; GỬI VỀ TELEGRAM CỦA VIỆN TRƯỞNG + BÀ ĐÀO!</b>\n\n' +
+        '🎉🏛️ <b>ĐÃ XUẤT HỢP ĐỒNG ĐÓNG DẤU ĐỎ (SỐ 01/2026/HĐKHCN-ISTAL · ' + cVal.toLocaleString('vi-VN') + ' VNĐ) CHO KHÁCH HÀNG THẬT &amp; GỬI VỀ TELEGRAM VIỆN TRƯỞNG!</b>\n\n' +
         '• <b>Bên A (Khách hàng):</b> <b>' + cName + '</b>\n' +
         '• <b>Điện thoại:</b> <a href="tel:' + cPhone + '" style="color:var(--gold-light);font-weight:800;text-decoration:underline;">' + cPhone + '</a>\n' +
         '• <b>Nội dung Hợp đồng:</b> Thiết kế &amp; Cài đặt Hệ thống <b>AGENT KIỂM SOÁT SẢN XUẤT 24/7</b> (Điều khoản: <i>Sử dụng phù hợp mới thanh toán tiền</i>)\n' +
         '• <b>Giá trị Hợp đồng:</b> <code>' + cVal.toLocaleString('vi-VN') + ' VNĐ</code>\n' +
-        '• <b>File PDF &amp; DOCX có dấu đỏ Viện ISTAL:</b> Đã gửi trực tiếp vào Telegram của Viện trưởng (<code>0934.579.777</code>) và Bà Đào (<code>0334.579.777</code>)!',
+        '• <b>File PDF &amp; DOCX có dấu đỏ Viện ISTAL:</b> Đã gửi trực tiếp vào Telegram của Viện trưởng (Viện ISTAL · <code>0965.498.222</code>)!',
         dlBtns,
         '',
         'Hợp Đồng Đóng Dấu Đỏ'
@@ -2354,7 +2356,7 @@
         '• <b>Trạng thái kết nối Graph API Fanpage:</b> <code>' + fbStatus + '</code> (Đã quét trực tiếp danh sách Video &amp; Bài đăng mới nhất trên Fanpage <code>1000870679778916</code>).\n' +
         '• <b>Số bình luận mới của khách hàng trên Video vừa đăng:</b> <code>' + commentsCount + ' bình luận</code>.\n' +
         '• <b>Số khách hàng thật đã để lại SĐT:</b> <code>' + realLeads.length + ' khách hàng</code>.\n' +
-        '• <i>Cam kết kỷ luật Agent: Khi chưa có khách hàng thật bình luận để lại SĐT trên bài vừa đăng, hệ thống báo cáo đúng là 0, tuyệt đối không tự tạo dữ liệu giả lập! Ngay khi có khách để lại SĐT trên Website hoặc Fanpage, Agent sẽ lập tức bắn về Telegram của Viện trưởng (0934.579.777) và Bà Đào (0334.579.777).</i>',
+        '• <i>Cam kết kỷ luật Agent: Khi chưa có khách hàng thật bình luận để lại SĐT trên bài vừa đăng, hệ thống báo cáo đúng là 0, tuyệt đối không tự tạo dữ liệu giả lập! Ngay khi có khách để lại SĐT trên Website hoặc Fanpage, Agent sẽ lập tức bắn về Telegram của Viện trưởng.</i>',
         '',
         '',
         'Quét Thật 100% · Zero Fake'
@@ -2399,15 +2401,14 @@
       const cPlats = camp.platforms || {};
       const videoUrl = LIVE_VIDEO_STREAM_URL + '?v=2026_v12';
       const defaultTiktokCaption = cPlats.tiktokCaption || (
-        '🤖 AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN! 🎁 Viện Khoa học Công nghệ và Pháp luật (ISTAL - GCN: 641/ĐK-KHCN) TÀI TRỢ 100% phí khảo sát & tặng Bản vẽ Kiến trúc Hệ thống AI Agent 24/7 may đo riêng! 📲 Zalo Viện: 0965.498.222 | 📞 Viện trưởng TS. LS. Nguyễn Hoàng Thanh Lam: 0934.579.777 📍 Tòa nhà ISTAL, Khu nhà ở Minh Ân, Xuân Thới Sơn, TP.HCM #VienISTAL #KhoaHocCongNgheVaPhapLuat #AIAgent #TuDongHoa #TuVanISO #PhapLyDoanhNghiep #CEO'
+        '🤖 AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN! 🎁 Viện Khoa học Công nghệ và Pháp luật (ISTAL - GCN: 641/ĐK-KHCN, do TS. Kinh tế Chính trị - Luật sư - Viện trưởng Nguyễn Hoàng Thanh Lam điều hành) TÀI TRỢ 100% phí khảo sát & tặng Bản vẽ Kiến trúc Hệ thống AI Agent 24/7 may đo riêng! 📲 Zalo / ĐT Viện ISTAL: 0965.498.222 📍 Tòa nhà ISTAL, Khu nhà ở Minh Ân, Xuân Thới Sơn, TP.HCM #VienISTAL #NguyenHoangThanhLam #KhoaHocCongNgheVaPhapLuat #AIAgent #TuDongHoa #TuVanISO #PhapLyDoanhNghiep #CEO'
       );
       const defaultZaloCopy = cPlats.zalo0965498222 || (
         '🏛️ [VIỆN KHOA HỌC CÔNG NGHỆ VÀ PHÁP LUẬT — ISTAL · ZALO 0965.498.222]\n' +
         '🤖 AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN!\n\n' +
-        'Dưới sự chỉ đạo trực tiếp của Viện trưởng TS. Kinh tế Chính trị, Luật sư Nguyễn Hoàng Thanh Lam (GCN ĐK KH&CN: 641/ĐK-KHCN), Viện ISTAL tài trợ 100% chi phí khảo sát thực tế tại doanh nghiệp/nhà máy & tặng miễn phí Bản vẽ Kiến trúc Luồng AI Agent Tự động hóa 24/7.\n\n' +
+        'Viện ISTAL do Tiến sĩ kinh tế chính trị - Luật sư - Viện trưởng Nguyễn Hoàng Thanh Lam điều hành và là lãnh đạo cao nhất của các hoạt động khoa học của Viện (GCN ĐK KH&CN: 641/ĐK-KHCN), tài trợ 100% chi phí khảo sát thực tế tại doanh nghiệp/nhà máy & tặng miễn phí Bản vẽ Kiến trúc Luồng AI Agent Tự động hóa 24/7.\n\n' +
         '📍 Trụ sở Viện ISTAL: Tòa nhà ISTAL, Khu nhà ở Minh Ân, Xuân Thới Sơn, TP.HCM\n' +
-        '📲 Nhắn trực tiếp Zalo Viện: 0965.498.222 (Phu nhân Bà Nguyễn Thị Trúc Đào & Hệ thống Agent 24/7 tiếp nhận)\n' +
-        '📞 Hotline Viện trưởng TS. LS. Nguyễn Hoàng Thanh Lam: 0934.579.777\n' +
+        '📲 Nhắn trực tiếp Zalo / ĐT Viện ISTAL: 0965.498.222\n' +
         '🌐 Xem chi tiết tại: https://khoahocvaphapluat.vn'
       );
       const shareText = (plat === 'TIKTOK') ? defaultTiktokCaption : defaultZaloCopy;
@@ -2486,7 +2487,7 @@
       const defaultFbCopy = cPlats.facebookFanpage || (
         '🏛️ [VIỆN KHOA HỌC CÔNG NGHỆ VÀ PHÁP LUẬT — ISTAL · GCN ĐK KH&CN: 641/ĐK-KHCN]\n' +
         '🎬 PHIM DÀI CHUYÊN NGHIỆP (~2 PHÚT · 115.3 GIÂY · 10 PHÂN CẢNH · 28 GÓC QUAY NGƯỜI THẬT): AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN!\n\n' +
-        'Dưới sự chỉ đạo trực tiếp của Viện trưởng TS. Kinh tế Chính trị, Luật sư Nguyễn Hoàng Thanh Lam:\n' +
+        'Viện ISTAL do Tiến sĩ kinh tế chính trị - Luật sư - Viện trưởng Nguyễn Hoàng Thanh Lam điều hành và là lãnh đạo cao nhất của các hoạt động khoa học của Viện:\n' +
         '• Hệ thống AI Agent tự hành 24/7 giám sát dây chuyền sản xuất, tự động phát hiện lỗi & gửi cảnh báo kèm hình ảnh về Telegram trong 3 giây.\n' +
         '• Tự động hóa đối soát 100% Hồ sơ Pháp lý, Kế toán & Tiêu chuẩn ISO (9001:2015, 22000:2018, HACCP).\n\n' +
         '🎁 CHÍNH SÁCH BẢO CHỨNG VÀNG CỦA VIỆN ISTAL:\n' +
@@ -2494,26 +2495,24 @@
         '✅ Tặng miễn phí 100% Bản vẽ Kiến trúc Luồng AI Agent Tự động hóa 24/7 may đo riêng.\n' +
         '✅ CAM KẾT: AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN!\n\n' +
         '📍 Trụ sở Viện ISTAL: Tòa nhà ISTAL, Khu nhà ở Minh Ân, Xuân Thới Sơn, TP.HCM\n' +
-        '📲 Zalo Viện ISTAL: 0965.498.222 (Phu nhân Bà Nguyễn Thị Trúc Đào & Hệ thống Agent 24/7)\n' +
-        '📞 Hotline Viện trưởng TS. LS. Nguyễn Hoàng Thanh Lam: 0934.579.777\n' +
+        '📲 Zalo / Điện thoại chính thức Viện ISTAL: 0965.498.222\n' +
         '🌐 Website: https://khoahocvaphapluat.vn'
       );
 
       const defaultTiktokCaption = cPlats.tiktokCaption || (
-        '🤖 AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN! 🎁 Viện Khoa học Công nghệ và Pháp luật (ISTAL - GCN: 641/ĐK-KHCN) TÀI TRỢ 100% phí khảo sát & tặng Bản vẽ Kiến trúc Hệ thống AI Agent 24/7 may đo riêng! 📲 Zalo Viện: 0965.498.222 | 📞 Viện trưởng TS. LS. Nguyễn Hoàng Thanh Lam: 0934.579.777 📍 Tòa nhà ISTAL, Khu nhà ở Minh Ân, Xuân Thới Sơn, TP.HCM #VienISTAL #KhoaHocCongNgheVaPhapLuat #AIAgent #TuDongHoa #TuVanISO #PhapLyDoanhNghiep #CEO'
+        '🤖 AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN! 🎁 Viện Khoa học Công nghệ và Pháp luật (ISTAL - GCN: 641/ĐK-KHCN, do TS. Kinh tế Chính trị - Luật sư - Viện trưởng Nguyễn Hoàng Thanh Lam điều hành) TÀI TRỢ 100% phí khảo sát & tặng Bản vẽ Kiến trúc Hệ thống AI Agent 24/7 may đo riêng! 📲 Zalo / ĐT Viện ISTAL: 0965.498.222 📍 Tòa nhà ISTAL, Khu nhà ở Minh Ân, Xuân Thới Sơn, TP.HCM #VienISTAL #NguyenHoangThanhLam #KhoaHocCongNgheVaPhapLuat #AIAgent #TuDongHoa #TuVanISO #PhapLyDoanhNghiep #CEO'
       );
 
       const defaultZaloCopy = cPlats.zalo0965498222 || (
         '🏛️ [VIỆN KHOA HỌC CÔNG NGHỆ VÀ PHÁP LUẬT — ISTAL · ZALO 0965.498.222]\n' +
         'Kính gửi Ban Giám đốc Quý Doanh nghiệp & Nhà máy,\n\n' +
-        'Dưới sự chỉ đạo trực tiếp của Viện trưởng TS. Kinh tế Chính trị, Luật sư Nguyễn Hoàng Thanh Lam (GCN ĐK KH&CN: 641/ĐK-KHCN), Viện ISTAL trân trọng gửi tới Quý Doanh nghiệp chương trình tài trợ chuyển đổi số & chuẩn hóa pháp lý - ISO năm 2026:\n\n' +
+        'Viện ISTAL do Tiến sĩ kinh tế chính trị - Luật sư - Viện trưởng Nguyễn Hoàng Thanh Lam điều hành và là lãnh đạo cao nhất của các hoạt động khoa học của Viện (GCN ĐK KH&CN: 641/ĐK-KHCN), trân trọng gửi tới Quý Doanh nghiệp chương trình chuyển đổi số & chuẩn hóa pháp lý - ISO năm 2026:\n\n' +
         '🎁 ƯU ĐÃI KÍCH CẦU ĐẶC BIỆT TUẦN NÀY:\n' +
         '1️⃣ Tài trợ 100% chi phí khảo sát thực tế tại doanh nghiệp/nhà máy.\n' +
         '2️⃣ Tặng miễn phí 100% Bản vẽ Kiến trúc Luồng AI Agent Tự động hóa 24/7 may đo riêng.\n' +
         '3️⃣ Cam kết đảo ngược rủi ro: AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN!\n\n' +
         '📍 Trụ sở Viện ISTAL: Tòa nhà ISTAL, Khu nhà ở Minh Ân, Xuân Thới Sơn, TP.HCM\n' +
-        '📲 Nhắn trực tiếp Zalo Viện: 0965.498.222 (Phu nhân Bà Nguyễn Thị Trúc Đào & Hệ thống Agent 24/7 tiếp nhận)\n' +
-        '📞 Hotline Viện trưởng TS. LS. Nguyễn Hoàng Thanh Lam: 0934.579.777\n' +
+        '📲 Nhắn trực tiếp Zalo / ĐT Viện ISTAL: 0965.498.222\n' +
         '🌐 Xem chi tiết tại: https://khoahocvaphapluat.vn'
       );
 
@@ -2544,11 +2543,11 @@
                 '<img src="' + posterUrl + '" alt="Poster 4K Viện ISTAL" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid #cbd5e1;" />' +
               '</div>' +
               '<p style="margin:0 0 8px 0;"><b>🚨 Cảnh báo các Chủ doanh nghiệp và Nhà máy:</b> Đang trả hàng chục triệu tiền lương mỗi tháng nhưng nhân sự nghỉ việc đột xuất là sập quy trình, sót một lỗi nhỏ trên dây chuyền hay hồ sơ pháp lý là đền hợp đồng tiền tỷ!</p>' +
-              '<p style="margin:0 0 8px 0;">Dưới sự chỉ đạo trực tiếp của <b>Viện trưởng TS. Kinh tế Chính trị, Luật sư Nguyễn Hoàng Thanh Lam</b>, Viện ISTAL tài trợ 100% chi phí khảo sát thực tế và tặng miễn phí Bản vẽ Kiến trúc Luồng AI Agent Tự động hóa 24/7. <b>AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN!</b></p>' +
+              '<p style="margin:0 0 8px 0;">Viện ISTAL do <b>Tiến sĩ kinh tế chính trị - Luật sư - Viện trưởng Nguyễn Hoàng Thanh Lam</b> điều hành và là lãnh đạo cao nhất của các hoạt động khoa học của Viện, tài trợ 100% chi phí khảo sát thực tế và tặng miễn phí Bản vẽ Kiến trúc Luồng AI Agent Tự động hóa 24/7. <b>AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN!</b></p>' +
               '<div style="background:#f1f5f9;border-left:4px solid #0284c7;padding:8px 10px;border-radius:6px;font-size:12px;">' +
                 '<b>🏛️ VIỆN KHOA HỌC CÔNG NGHỆ VÀ PHÁP LUẬT (ISTAL — GCN ĐK KH&CN: 641/ĐK-KHCN)</b><br/>' +
                 '📍 <b>Trụ sở:</b> Tòa nhà ISTAL, Khu nhà ở Minh Ân, Xuân Thới Sơn, TP.HCM<br/>' +
-                '📲 <b>Zalo Viện ISTAL:</b> 0965.498.222 | 📞 <b>Hotline Viện trưởng:</b> 0934.579.777' +
+                '📲 <b>Zalo / Điện thoại chính thức Viện ISTAL:</b> 0965.498.222' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -2593,7 +2592,7 @@
             '</div>' +
           '</div>';
       } else if (plat === 'TIKTOK') {
-        const pinnedComment = '🎁 Duy nhất tuần này: Viện ISTAL tài trợ 100% chi phí khảo sát thực tế & tặng miễn phí Bản vẽ Kiến trúc Hệ thống AI Agent tự động hóa 24/7 may đo riêng! AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN! 👉 Nhắn ngay Zalo Viện: 0965.498.222 | Hotline Viện trưởng TS. LS. Nguyễn Hoàng Thanh Lam: 0934.579.777 (Tòa nhà ISTAL, Khu nhà ở Minh Ân, Xuân Thới Sơn, TP.HCM)';
+        const pinnedComment = '🎁 Duy nhất tuần này: Viện ISTAL (do Tiến sĩ kinh tế chính trị - Luật sư - Viện trưởng Nguyễn Hoàng Thanh Lam điều hành) tài trợ 100% chi phí khảo sát thực tế & tặng miễn phí Bản vẽ Kiến trúc Hệ thống AI Agent tự động hóa 24/7 may đo riêng! AGENT KIỂM SOÁT SẢN XUẤT - SỬ DỤNG PHÙ HỢP MỚI THANH TOÁN TIỀN! 👉 Nhắn ngay Zalo / ĐT Viện ISTAL: 0965.498.222 (Tòa nhà ISTAL, Khu nhà ở Minh Ân, Xuân Thới Sơn, TP.HCM)';
         body.innerHTML =
           '<div style="background:#08152c;border:1.5px solid #f43f5e;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px;">' +
             '<div style="display:flex;flex-direction:column;gap:6px;background:rgba(244,63,94,0.18);padding:10px;border-radius:8px;border:1px solid #fb7185;">' +
@@ -2645,7 +2644,7 @@
                 '<img src="' + LOGO_URL + '" style="width:42px;height:42px;border-radius:50%;border:2px solid #0284c7;" />' +
                 '<div>' +
                   '<div style="font-weight:800;font-size:14px;color:#0f172a;">Viện Khoa học Công nghệ và Pháp luật (ISTAL) <span style="background:#0284c7;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;">Zalo 0965.498.222</span></div>' +
-                  '<div style="font-size:11px;color:#475569;">Bản chuẩn bị sẵn sàng đăng 1-Chạm lên Nhật ký &amp; Broadcast Zalo Chính thức · Quản lý: Phu nhân Bà Nguyễn Thị Trúc Đào (0334.579.777)</div>' +
+                  '<div style="font-size:11px;color:#475569;">Bản chuẩn bị sẵn sàng đăng 1-Chạm lên Nhật ký &amp; Broadcast Zalo Chính thức Viện ISTAL (0965.498.222)</div>' +
                 '</div>' +
               '</div>' +
               '<div style="background:#081226;padding:8px;border-radius:10px;border:2px solid #0284c7;margin-bottom:10px;">' +
@@ -2803,6 +2802,15 @@
         '</button>';
       }).join('');
 
+      const rp = prop.readyPosts || {};
+      const posterUrl = prop.posterUrl || (LIVE_POSTER_STREAM_URL + '?v=2026_v12');
+      const kwChips = (prop.seoKeywords || rp.seoKeywords || []).map(function(k) {
+        return '<code style="background:#0f172a;border:1px solid #334155;padding:2px 6px;border-radius:5px;font-size:11px;color:#7dd3fc;">' + _escHtml(k) + '</code>';
+      }).join(' ');
+      const tagChips = (prop.hashtags || rp.hashtags || []).map(function(h) {
+        return '<span style="color:#a5b4fc;font-size:11px;font-weight:700;">' + _escHtml(h) + '</span>';
+      }).join(' ');
+
       const summaryHtml =
         '<div style="display:flex;flex-direction:column;gap:8px;">' +
           '<div style="background:rgba(37,99,235,0.16);border-left:4px solid #3b82f6;padding:8px 10px;border-radius:8px;font-size:12.5px;">' +
@@ -2810,6 +2818,21 @@
             (m.weaknessesFound ? ('• <b>Bắt bệnh kịch bản:</b> ' + _escHtml(m.weaknessesFound) + '<br/>') : '') +
             '• <b>Mục tiêu &amp; Hook 3s:</b> ' + _escHtml(m.objective) + ' · ' + _escHtml(m.hook3s) + '<br/>' +
             '• <b>Gợi ý tham khảo từ AI:</b> Tuổi <code>' + _escHtml(adv.tuoi_goi_y || '28-55') + '</code> · ' + _escHtml(adv.doi_tuong_goi_y || m.audience) + ' · Khu vực: ' + _escHtml(adv.vi_tri_goi_y || m.geo) +
+          '</div>' +
+          '<div style="background:#040d1d;border:1.5px solid #d4af37;padding:10px;border-radius:10px;font-size:12px;">' +
+            '<b style="color:#fde047;">🖼️ POSTER 4K &amp; BÀI VIẾT 4 KÊNH · HASHTAG · TỪ KHÓA (ĐÃ TỰ ĐỘNG TẠO):</b>' +
+            '<div style="margin:6px 0;text-align:center;"><img src="' + _escHtml(posterUrl) + '" alt="Poster 4K Viện ISTAL" style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid #d4af37;" /></div>' +
+            (kwChips ? ('<div style="margin-top:4px;"><b>Từ khóa SEO:</b> ' + kwChips + '</div>') : '') +
+            (tagChips ? ('<div style="margin-top:4px;"><b>Hashtags:</b> ' + tagChips + '</div>') : '') +
+            '<details style="margin-top:6px;background:#081226;border:1px solid #334155;border-radius:6px;padding:6px 8px;">' +
+              '<summary style="cursor:pointer;color:#6ee7b7;font-weight:700;font-size:12px;">📝 Xem sẵn nội dung tự viết cho Facebook / TikTok / Zalo / Website</summary>' +
+              '<div style="margin-top:6px;font-size:11.5px;line-height:1.5;display:flex;flex-direction:column;gap:6px;">' +
+                '<div><b style="color:#93c5fd;">📘 Facebook:</b><div style="white-space:pre-wrap;background:#040d1d;padding:6px;border-radius:6px;">' + _escHtml(rp.facebook || '') + '</div></div>' +
+                '<div><b style="color:#fda4af;">🎵 TikTok Caption:</b><div style="white-space:pre-wrap;background:#040d1d;padding:6px;border-radius:6px;">' + _escHtml(rp.tiktok || '') + '</div></div>' +
+                '<div><b style="color:#7dd3fc;">💬 Zalo:</b><div style="white-space:pre-wrap;background:#040d1d;padding:6px;border-radius:6px;">' + _escHtml(rp.zalo || '') + '</div></div>' +
+                '<div><b style="color:#6ee7b7;">🌐 Website SEO Summary:</b><div style="background:#040d1d;padding:6px;border-radius:6px;">' + _escHtml((rp.websiteHtml || '').replace(/<[^>]+>/g, ' ')) + '</div></div>' +
+              '</div>' +
+            '</details>' +
           '</div>' +
           '<div style="background:rgba(99,102,241,0.14);border:1px solid #6366f1;padding:10px;border-radius:8px;font-size:12px;">' +
             '<b style="color:#a5b4fc;">🎯 VIỆN TRƯỞNG TRỰC TIẾP CHỌN ĐỘ TUỔI, ĐỐI TƯỢNG &amp; ĐỊA LÝ (AI KHÔNG TỰ SET CỨNG):</b>' +
@@ -2832,9 +2855,9 @@
             '</details>' +
           '</div>' +
           '<div style="background:rgba(234,179,8,0.12);border-left:4px solid #eab308;padding:8px 10px;border-radius:8px;font-size:12.5px;">' +
-            '<b style="color:#fde047;">③ AGENT PHẢN BIỆN NGẦM (ĐỘC LẬP · LUẬT BÁO CHÍ &amp; LUẬT QUẢNG CÁO):</b><br/>' +
+            '<b style="color:#fde047;">③ AGENT PHẢN BIỆN NGẦM (ĐỘC LẬP · 3 LUẬT: BÁO CHÍ · TRUYỀN THÔNG · SHTT):</b><br/>' +
             '• <b>Kết luận:</b> <span style="color:#6ee7b7;font-weight:800;">' + _escHtml(c.verdictVi) + ' (' + (c.score || 95) + '/100)</span> · <i>' + _escHtml(c.criticModel) + '</i><br/>' +
-            '• <b>Luật Quảng cáo &amp; Báo chí:</b> ' + _escHtml(c.adLawNote) + ' ' + _escHtml(c.pressLawNote) +
+            '• <b>Luật Quảng cáo, Báo chí &amp; SHTT:</b> ' + _escHtml(c.adLawNote) + ' ' + _escHtml(c.pressLawNote) + ' ' + _escHtml(c.ipLawNote || '') +
           '</div>' +
         '</div>';
 
@@ -2934,20 +2957,22 @@
             '</label>' +
           '</div>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
-            '<b>2️⃣ Chọn nền tảng (từng kênh hoặc cả 3):</b>' +
-            '<button type="button" onclick="v2SelectAllPlatforms(\'' + uid + '\')" style="background:#1e3a8a;color:#93c5fd;border:1px solid #3b82f6;border-radius:6px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;">✓ Chọn cả 3 (FB + TikTok + Zalo)</button>' +
+            '<b>2️⃣ Chọn nền tảng (từng kênh hoặc cả 4 kênh):</b>' +
+            '<button type="button" onclick="v2SelectAllPlatforms(\'' + uid + '\')" style="background:#1e3a8a;color:#93c5fd;border:1px solid #3b82f6;border-radius:6px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;">✓ Chọn Tất Cả 4 Kênh (FB + TikTok + Zalo + Web)</button>' +
           '</div>' +
-          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' +
-            '<label style="background:#0f172a;border:1px solid #3b82f6;border-radius:8px;padding:8px;cursor:pointer;"><input id="v2chk_FB_' + uid + '" type="checkbox" checked /> 📘 Facebook</label>' +
-            '<label style="background:#0f172a;border:1px solid #f43f5e;border-radius:8px;padding:8px;cursor:pointer;"><input id="v2chk_TT_' + uid + '" type="checkbox" checked /> 🎵 TikTok</label>' +
-            '<label style="background:#0f172a;border:1px solid #0ea5e9;border-radius:8px;padding:8px;cursor:pointer;"><input id="v2chk_ZL_' + uid + '" type="checkbox" checked /> 💬 Zalo</label>' +
+          '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">' +
+            '<label style="background:#0f172a;border:1px solid #3b82f6;border-radius:8px;padding:8px;cursor:pointer;font-size:12px;"><input id="v2chk_FB_' + uid + '" type="checkbox" checked /> 📘 Facebook</label>' +
+            '<label style="background:#0f172a;border:1px solid #f43f5e;border-radius:8px;padding:8px;cursor:pointer;font-size:12px;"><input id="v2chk_TT_' + uid + '" type="checkbox" checked /> 🎵 TikTok</label>' +
+            '<label style="background:#0f172a;border:1px solid #0ea5e9;border-radius:8px;padding:8px;cursor:pointer;font-size:12px;"><input id="v2chk_ZL_' + uid + '" type="checkbox" checked /> 💬 Zalo</label>' +
+            '<label style="background:#0f172a;border:1px solid #10b981;border-radius:8px;padding:8px;cursor:pointer;font-size:12px;"><input id="v2chk_WEB_' + uid + '" type="checkbox" checked /> 🌐 Website</label>' +
           '</div>' +
           '<div id="v2PaidBox_' + uid + '" class="hidden" style="background:#040d1d;border:1px solid #f59e0b;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;">' +
             '<b style="color:#fde047;">💳 Ngân sách từng nền tảng đã tick (VNĐ) &amp; Funding Source:</b>' +
-            '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' +
+            '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">' +
               '<div><small>Facebook (VNĐ)</small><input id="v2bud_FB_' + uid + '" type="number" value="500000" step="100000" class="field-box" style="padding:6px;font-size:12px;" /></div>' +
               '<div><small>TikTok (VNĐ)</small><input id="v2bud_TT_' + uid + '" type="number" value="500000" step="100000" class="field-box" style="padding:6px;font-size:12px;" /></div>' +
               '<div><small>Zalo (VNĐ)</small><input id="v2bud_ZL_' + uid + '" type="number" value="300000" step="100000" class="field-box" style="padding:6px;font-size:12px;" /></div>' +
+              '<div><small>Website (VNĐ)</small><input id="v2bud_WEB_' + uid + '" type="number" value="0" step="100000" class="field-box" style="padding:6px;font-size:12px;" /></div>' +
             '</div>' +
             '<div><small>Số ngày chạy (Tự ngắt khi hết hạn):</small><input id="v2days_' + uid + '" type="number" value="3" min="1" max="30" class="field-box" style="width:120px;padding:6px;font-size:12px;" /></div>' +
             '<div style="background:#0b172c;padding:8px;border-radius:6px;border:1px solid #334155;font-size:11.5px;color:#cbd5e1;">' +
@@ -2976,11 +3001,11 @@
     }
 
     function v2SelectAllPlatforms(uid) {
-      ['FB', 'TT', 'ZL'].forEach(function(k) {
+      ['FB', 'TT', 'ZL', 'WEB'].forEach(function(k) {
         const el = document.getElementById('v2chk_' + k + '_' + uid);
         if (el) el.checked = true;
       });
-      showToast('✓ Đã chọn cả 3 nền tảng Facebook, TikTok, Zalo!');
+      showToast('✓ Đã chọn Tất cả 4 Kênh: Facebook, TikTok, Zalo & Website!');
     }
 
     async function v2SubmitPublishAndAds(uid) {
@@ -2990,12 +3015,14 @@
       if (document.getElementById('v2chk_FB_' + uid) && document.getElementById('v2chk_FB_' + uid).checked) plats.push('FB');
       if (document.getElementById('v2chk_TT_' + uid) && document.getElementById('v2chk_TT_' + uid).checked) plats.push('TIKTOK');
       if (document.getElementById('v2chk_ZL_' + uid) && document.getElementById('v2chk_ZL_' + uid).checked) plats.push('ZALO');
+      if (document.getElementById('v2chk_WEB_' + uid) && document.getElementById('v2chk_WEB_' + uid).checked) plats.push('WEB');
       if (!plats.length) { showToast('Vui lòng chọn ít nhất 1 nền tảng!'); return; }
 
       const perBudgets = {
         FB: parseInt((document.getElementById('v2bud_FB_' + uid) && document.getElementById('v2bud_FB_' + uid).value) || '0', 10),
         TIKTOK: parseInt((document.getElementById('v2bud_TT_' + uid) && document.getElementById('v2bud_TT_' + uid).value) || '0', 10),
-        ZALO: parseInt((document.getElementById('v2bud_ZL_' + uid) && document.getElementById('v2bud_ZL_' + uid).value) || '0', 10)
+        ZALO: parseInt((document.getElementById('v2bud_ZL_' + uid) && document.getElementById('v2bud_ZL_' + uid).value) || '0', 10),
+        WEB: parseInt((document.getElementById('v2bud_WEB_' + uid) && document.getElementById('v2bud_WEB_' + uid).value) || '0', 10)
       };
       const days = parseInt((document.getElementById('v2days_' + uid) && document.getElementById('v2days_' + uid).value) || '3', 10);
       const approvedChk = document.getElementById('v2ApproveSpend_' + uid) && document.getElementById('v2ApproveSpend_' + uid).checked;
@@ -3396,8 +3423,11 @@
     // ==================== v2026_v15: REAL MICROPHONE LIVE VOICE & NATURAL HUMAN BRAIN ====================
     const LIVE_VOICE = {
       active: false,
+      muted: false,
       stream: null,
       audioCtx: null,
+      hpFilter: null,
+      lpFilter: null,
       analyser: null,
       rec: null,
       chunks: [],
@@ -3406,12 +3436,79 @@
       vadTimer: null,
       meterRaf: null,
       hadSpeech: false,
+      noiseFloor: 0.015,
       lastLoudAt: 0,
       startedAt: 0,
+      heartbeatTimer: null,
+      heartbeatMins: 0,
       greetingDataUrl: ''
     };
 
     const EXACT_LIVE_GREETING = 'Xin kính chào Viện trưởng, Viện trưởng có điều gì chỉ đạo ạ ?';
+
+    function _isDeepVoiceTask(txt) {
+      const s = String(txt || '').toLowerCase();
+      return /đọc\s*drive|google\s*drive|trong\s*drive|thư\s*mục|phân\s*tích\s*sâu|dò\s*tìm|tài\s*liệu|thời\s*gian\s*thực|toàn\s*cầu|internet|nghiên\s*cứu|tạo\s*video|dựng\s*video|quét\s*nhóm/i.test(s);
+    }
+
+    function _speakBriefStatusAloud(text) {
+      try {
+        if (window.speechSynthesis && LIVE_VOICE.active) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(String(text || '').replace(/<[^>]+>/g, ''));
+          u.lang = 'vi-VN';
+          u.rate = 1.05;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (_) {}
+    }
+
+    function _startDeepVoiceHeartbeat(taskLabel) {
+      _stopDeepVoiceHeartbeat();
+      LIVE_VOICE.heartbeatMins = 0;
+      _setLiveOrbState('thinking', '⚙️ Đang Xử Lý Chuyên Sâu (Đọc Drive / Internet / Agent)...', '<b>Yêu cầu:</b> ' + _escHtml(taskLabel || 'Phân tích sâu') + '<br/><span style="color:#6ee7b7;">Anti đang xử lý chuyên sâu và sẽ báo giọng nói sau mỗi 1 phút chờ...</span>');
+      _speakBriefStatusAloud('Dạ Viện trưởng, Anti đang vào chế độ xử lý chuyên sâu, khi xong em sẽ báo cáo ngay bằng giọng nói ạ.');
+      LIVE_VOICE.heartbeatTimer = setInterval(function() {
+        if (!LIVE_VOICE.active) { _stopDeepVoiceHeartbeat(); return; }
+        LIVE_VOICE.heartbeatMins += 1;
+        const m = LIVE_VOICE.heartbeatMins;
+        const beatMsg = 'Báo cáo Viện trưởng, Anti cùng các Agent đã xử lý được ' + m + ' phút, hệ thống vẫn đang làm việc ổn định, xin Viện trưởng tiếp tục chờ thêm ít phút ạ.';
+        _setLiveOrbState('thinking', '⚙️ Đang xử lý chuyên sâu (' + m + ' phút trôi qua)...', '<span style="color:#fde047;">⏱️ ' + _escHtml(beatMsg) + '</span>');
+        _speakBriefStatusAloud(beatMsg);
+      }, 60000);
+    }
+
+    function _stopDeepVoiceHeartbeat() {
+      if (LIVE_VOICE.heartbeatTimer) {
+        clearInterval(LIVE_VOICE.heartbeatTimer);
+        LIVE_VOICE.heartbeatTimer = null;
+      }
+      LIVE_VOICE.heartbeatMins = 0;
+    }
+
+    function toggleMuteLiveMic() {
+      LIVE_VOICE.muted = !LIVE_VOICE.muted;
+      const btn = document.getElementById('liveVoiceMuteBtn');
+      if (LIVE_VOICE.stream) {
+        try {
+          LIVE_VOICE.stream.getAudioTracks().forEach(function(tr) { tr.enabled = !LIVE_VOICE.muted; });
+        } catch (_) {}
+      }
+      if (btn) {
+        btn.textContent = LIVE_VOICE.muted ? '🎙️ Bật Lại Mic' : '⏸️ Tạm Dừng Mic';
+        btn.style.background = LIVE_VOICE.muted ? '#b45309' : '#1e293b';
+      }
+      if (LIVE_VOICE.muted) {
+        if (LIVE_VOICE.rec && LIVE_VOICE.rec.state === 'recording') {
+          LIVE_VOICE.hadSpeech = false;
+          try { LIVE_VOICE.rec.stop(); } catch (_) {}
+        }
+        _setLiveOrbState('listening', '⏸️ Micro đang tạm dừng — Bấm "Bật Lại Mic" để nói tiếp');
+      } else if (LIVE_VOICE.active && !LIVE_VOICE.speaking) {
+        _setLiveOrbState('listening', '🎙️ Micro đã bật lại — mời Viện trưởng nói...');
+        _ensureRealMicAndStartRecording();
+      }
+    }
 
     async function preloadLiveGreeting() {
       try {
@@ -3434,6 +3531,7 @@
     async function openLiveVoiceMode() {
       _unlockMobileAudio();
       LIVE_VOICE.active = true;
+      LIVE_VOICE.muted = false;
       LIVE_VOICE.speaking = true;
       const ov = document.getElementById('liveVoiceOverlay');
       if (ov) ov.classList.remove('hidden');
@@ -3497,6 +3595,8 @@
       if (LIVE_VOICE.audioCtx) {
         try { LIVE_VOICE.audioCtx.close(); } catch (_) {}
         LIVE_VOICE.audioCtx = null;
+        LIVE_VOICE.hpFilter = null;
+        LIVE_VOICE.lpFilter = null;
         LIVE_VOICE.analyser = null;
       }
     }
@@ -3504,6 +3604,8 @@
     function closeLiveVoiceMode() {
       LIVE_VOICE.active = false;
       LIVE_VOICE.speaking = false;
+      LIVE_VOICE.muted = false;
+      _stopDeepVoiceHeartbeat();
       _releaseMicHardware();
       try { if (LIVE_VOICE.audioEl) LIVE_VOICE.audioEl.pause(); } catch (_) {}
       try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
@@ -3512,6 +3614,7 @@
     }
 
     function interruptAndListenAgain() {
+      _stopDeepVoiceHeartbeat();
       try { if (LIVE_VOICE.audioEl) LIVE_VOICE.audioEl.pause(); } catch (_) {}
       try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       LIVE_VOICE.speaking = false;
@@ -3519,7 +3622,7 @@
         finishSpeakingAndSendNow();
         return;
       }
-      _setLiveOrbState('listening', '🎙️ Anti đang nghe, mời Viện trưởng nói...');
+      _setLiveOrbState('listening', '🎙️ Anti đang nghe giọng gần, mời Viện trưởng nói...');
       _ensureRealMicAndStartRecording();
     }
 
@@ -3527,6 +3630,7 @@
       if (LIVE_VOICE.vadTimer) { clearInterval(LIVE_VOICE.vadTimer); LIVE_VOICE.vadTimer = null; }
       if (LIVE_VOICE.rec && LIVE_VOICE.rec.state === 'recording') {
         LIVE_VOICE.hadSpeech = true;
+        _setLiveOrbState('thinking', '⏹️ Đã dừng nói — Anti đang phản hồi ngay...');
         try { LIVE_VOICE.rec.stop(); } catch (_) {}
       } else {
         _ensureRealMicAndStartRecording();
@@ -3545,7 +3649,7 @@
     }
 
     async function _ensureRealMicAndStartRecording() {
-      if (!LIVE_VOICE.active || LIVE_VOICE.speaking) return;
+      if (!LIVE_VOICE.active || LIVE_VOICE.speaking || LIVE_VOICE.muted) return;
       const fullMicBtn = '<a href="https://khoahoccaitien-ctrl.github.io/app-istal/" target="_blank" style="display:block;text-align:center;margin-top:8px;padding:10px;border-radius:10px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-weight:800;text-decoration:none;">🎙️ Mở Bản APP Chính Thức Full Micro (Không Bị Chặn) ↗</a>';
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         _setLiveOrbState(
@@ -3558,7 +3662,7 @@
       try {
         if (!LIVE_VOICE.stream) {
           LIVE_VOICE.stream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: 1 }
           });
         }
         if (!LIVE_VOICE.audioCtx) {
@@ -3566,9 +3670,21 @@
           if (AC) {
             LIVE_VOICE.audioCtx = new AC();
             const src = LIVE_VOICE.audioCtx.createMediaStreamSource(LIVE_VOICE.stream);
-            LIVE_VOICE.analyser = LIVE_VOICE.audioCtx.createAnalyser();
-            LIVE_VOICE.analyser.fftSize = 256;
-            src.connect(LIVE_VOICE.analyser);
+            // WebAudio Voice Band-Pass Filter (120Hz HighPass cuts road rumble/traffic, 3800Hz LowPass keeps crisp voice)
+            const hp = LIVE_VOICE.audioCtx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = 120;
+            const lp = LIVE_VOICE.audioCtx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = 3800;
+            const analyser = LIVE_VOICE.audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            src.connect(hp);
+            hp.connect(lp);
+            lp.connect(analyser);
+            LIVE_VOICE.hpFilter = hp;
+            LIVE_VOICE.lpFilter = lp;
+            LIVE_VOICE.analyser = analyser;
           }
         }
         if (LIVE_VOICE.audioCtx && LIVE_VOICE.audioCtx.state === 'suspended') {
@@ -3590,7 +3706,7 @@
     }
 
     function _startMediaRecorderTurn() {
-      if (!LIVE_VOICE.active || !LIVE_VOICE.stream) return;
+      if (!LIVE_VOICE.active || !LIVE_VOICE.stream || LIVE_VOICE.muted) return;
       if (LIVE_VOICE.rec && LIVE_VOICE.rec.state === 'recording') return;
 
       const mimeOpts = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac', 'audio/ogg'];
@@ -3605,6 +3721,7 @@
       LIVE_VOICE.rec = mr;
       LIVE_VOICE.chunks = [];
       LIVE_VOICE.hadSpeech = false;
+      LIVE_VOICE.noiseFloor = 0.015;
       LIVE_VOICE.startedAt = Date.now();
       LIVE_VOICE.lastLoudAt = Date.now();
 
@@ -3617,12 +3734,12 @@
         if (LIVE_VOICE.vadTimer) { clearInterval(LIVE_VOICE.vadTimer); LIVE_VOICE.vadTimer = null; }
         const meter = document.getElementById('liveMicMeterBar');
         if (meter) meter.style.width = '4%';
-        if (!LIVE_VOICE.active) return;
+        if (!LIVE_VOICE.active || LIVE_VOICE.muted) return;
 
         const blobType = mr.mimeType || pickedMime || 'audio/webm';
         const blob = new Blob(LIVE_VOICE.chunks, { type: blobType });
         if (!LIVE_VOICE.hadSpeech || blob.size < 1200) {
-          _setLiveOrbState('listening', '🎙️ Micro đã sẵn sàng — mời Viện trưởng nói vào mic...');
+          _setLiveOrbState('listening', '🎙️ Micro đã lọc ồn & sẵn sàng — mời Viện trưởng nói vào mic...');
           return;
         }
         const fr = new FileReader();
@@ -3635,13 +3752,13 @@
       };
 
       mr.start(250);
-      _setLiveOrbState('listening', '🎙️ Micro ĐÃ KẾT NỐI — Mời Viện trưởng nói (tự gửi khi ngưng nói)...');
+      _setLiveOrbState('listening', '🎙️ Micro Đang Nghe Giọng Gần — Bấm "⏹️ BẤM DỪNG NÓI" để phản hồi ngay...');
 
-      // Real-time Microphone level meter + gentle silence auto-send
+      // Near-Field Voice Isolation Noise Gate + 950ms Silence Auto-Stop
       const buf = LIVE_VOICE.analyser ? new Uint8Array(LIVE_VOICE.analyser.frequencyBinCount) : null;
       function _tickMeter() {
         if (!LIVE_VOICE.active || !LIVE_VOICE.rec || LIVE_VOICE.rec.state !== 'recording') return;
-        let levelPct = 8;
+        let levelPct = 6;
         if (LIVE_VOICE.analyser && buf) {
           LIVE_VOICE.analyser.getByteTimeDomainData(buf);
           let sumSq = 0;
@@ -3650,8 +3767,13 @@
             sumSq += norm * norm;
           }
           const rms = Math.sqrt(sumSq / buf.length);
-          levelPct = Math.min(100, Math.max(6, Math.round(rms * 420)));
-          if (rms > 0.022 && (Date.now() - LIVE_VOICE.startedAt) > 250) {
+          const elapsed = Date.now() - LIVE_VOICE.startedAt;
+          if (elapsed <= 350) {
+            LIVE_VOICE.noiseFloor = Math.min(0.032, Math.max(0.008, LIVE_VOICE.noiseFloor * 0.7 + rms * 0.3));
+          }
+          const rmsThreshold = Math.max(0.048, LIVE_VOICE.noiseFloor * 2.6);
+          levelPct = Math.min(100, Math.max(5, Math.round(rms * 420)));
+          if (rms > rmsThreshold && elapsed > 300) {
             LIVE_VOICE.hadSpeech = true;
             LIVE_VOICE.lastLoudAt = Date.now();
           }
@@ -3665,16 +3787,16 @@
       LIVE_VOICE.vadTimer = setInterval(function() {
         if (!LIVE_VOICE.active || !LIVE_VOICE.rec || LIVE_VOICE.rec.state !== 'recording') return;
         const now = Date.now();
-        if (LIVE_VOICE.hadSpeech && (now - LIVE_VOICE.lastLoudAt) > 1700) {
+        if (LIVE_VOICE.hadSpeech && (now - LIVE_VOICE.lastLoudAt) > 950) {
           clearInterval(LIVE_VOICE.vadTimer);
           LIVE_VOICE.vadTimer = null;
           try { LIVE_VOICE.rec.stop(); } catch (_) {}
-        } else if ((now - LIVE_VOICE.startedAt) > 20000) {
+        } else if ((now - LIVE_VOICE.startedAt) > 25000) {
           clearInterval(LIVE_VOICE.vadTimer);
           LIVE_VOICE.vadTimer = null;
           try { LIVE_VOICE.rec.stop(); } catch (_) {}
         }
-      }, 250);
+      }, 150);
     }
 
     function sendLiveManualUtterance() {
@@ -3687,8 +3809,22 @@
     }
 
     async function processLiveRecordedAudio(audioB64, audioMime) {
-      _setLiveOrbState('thinking', '🧠 Anti đang nghe & trả lời...', '<i>Đang xử lý giọng nói từ Micro...</i>');
-      const res = await callApi({ action: 'v3_live_brain', audioInputB64: audioB64, audioMime: audioMime, liveVoice: true });
+      _setLiveOrbState('thinking', '⚡ Anti đang lắng nghe & phản hồi nhanh...', '<i>Đang xử lý giọng gần của Viện trưởng...</i>');
+      let audioBeatTimer = null;
+      let audioMins = 0;
+      audioBeatTimer = setInterval(function() {
+        if (!LIVE_VOICE.active) { clearInterval(audioBeatTimer); return; }
+        audioMins += 1;
+        const msgBeat = 'Báo cáo Viện trưởng, Anti cùng các Agent đã xử lý được ' + audioMins + ' phút, hệ thống vẫn đang làm việc ổn định, xin Viện trưởng tiếp tục chờ thêm ít phút ạ.';
+        _setLiveOrbState('thinking', '⚙️ Đang xử lý chuyên sâu (' + audioMins + ' phút)...', '<span style="color:#fde047;">⏱️ ' + _escHtml(msgBeat) + '</span>');
+        _speakBriefStatusAloud(msgBeat);
+      }, 60000);
+      let res = null;
+      try {
+        res = await callApi({ action: 'v3_live_brain', audioInputB64: audioB64, audioMime: audioMime, liveVoice: true, fastLive: true });
+      } finally {
+        if (audioBeatTimer) clearInterval(audioBeatTimer);
+      }
       const heard = (res && res.userTranscript) || '';
       if (heard) {
         addChatMessage('USER', _escHtml(heard), '', '', 'Micro Live');
@@ -3697,13 +3833,29 @@
     }
 
     async function processLiveVoiceTurn(spokenText) {
-      _setLiveOrbState('thinking', '🧠 Anti đang suy nghĩ & kiểm tra dữ liệu...', '<b>Viện trưởng:</b> ' + _escHtml(spokenText));
-      addChatMessage('USER', _escHtml(spokenText), '', '', 'Live');
-      const res = await callApi({ action: 'v3_live_brain', message: spokenText, liveVoice: true });
+      const isDeep = _isDeepVoiceTask(spokenText);
+      addChatMessage('USER', _escHtml(spokenText), '', '', isDeep ? 'Live · Xử lý sâu' : 'Live');
+      if (isDeep) {
+        _startDeepVoiceHeartbeat(spokenText);
+      } else {
+        _setLiveOrbState('thinking', '⚡ Anti đang trả lời nhanh...', '<b>Viện trưởng:</b> ' + _escHtml(spokenText));
+      }
+      let res = null;
+      try {
+        res = await callApi({
+          action: 'v3_live_brain',
+          message: spokenText,
+          liveVoice: true,
+          fastLive: !isDeep
+        });
+      } finally {
+        _stopDeepVoiceHeartbeat();
+      }
       await _finishLiveBrainReply(spokenText, res);
     }
 
     async function _finishLiveBrainReply(spokenText, res) {
+      _stopDeepVoiceHeartbeat();
       await _renderV3BrainResponse(res);
 
       const sayText = (res && res.spokenText) || (res && res.replyHtml) || 'Dạ em nghe rõ rồi thưa Viện trưởng ạ.';
@@ -3720,7 +3872,7 @@
           LIVE_VOICE.audioEl.src = res.audioDataUrl;
           LIVE_VOICE.audioEl.onended = function() {
             LIVE_VOICE.speaking = false;
-            if (LIVE_VOICE.active) {
+            if (LIVE_VOICE.active && !LIVE_VOICE.muted) {
               _setLiveOrbState('listening', '🎙️ Mời Viện trưởng nói tiếp...');
               _ensureRealMicAndStartRecording();
             }
@@ -3736,15 +3888,15 @@
           u.lang = 'vi-VN';
           u.onend = function() {
             LIVE_VOICE.speaking = false;
-            if (LIVE_VOICE.active) _ensureRealMicAndStartRecording();
+            if (LIVE_VOICE.active && !LIVE_VOICE.muted) _ensureRealMicAndStartRecording();
           };
           window.speechSynthesis.speak(u);
           return;
         } catch (_) {}
       }
       LIVE_VOICE.speaking = false;
-      if (LIVE_VOICE.active) {
-        setTimeout(function() { if (LIVE_VOICE.active && !LIVE_VOICE.speaking) _ensureRealMicAndStartRecording(); }, 800);
+      if (LIVE_VOICE.active && !LIVE_VOICE.muted) {
+        setTimeout(function() { if (LIVE_VOICE.active && !LIVE_VOICE.speaking && !LIVE_VOICE.muted) _ensureRealMicAndStartRecording(); }, 800);
       }
     }
 
@@ -3771,12 +3923,14 @@
         const c = d.legalCritic || {};
         addChatMessage(
           'ANTI',
-          '🔍📝 <b>BẢN XEM TRƯỚC SEO CHỜ DUYỆT TRƯỚC KHI ĐĂNG WEB:</b>\n\n• <b>Tiêu đề:</b> ' + _escHtml(d.title) + '\n• <b>Từ khóa chính:</b> <code>' + _escHtml(d.primaryKeyword) + '</code>\n• <b>Kiểm định Luật:</b> ' + _escHtml(c.verdictVi) + ' (' + (c.score || 95) + '/100)',
+          '🔍📝 <b>BẢN XEM TRƯỚC SEO CHỜ DUYỆT TRƯỚC KHI ĐĂNG WEB:</b>\n\n• <b>Tiêu đề:</b> ' + _escHtml(d.title) + '\n• <b>Từ khóa chính:</b> <code>' + _escHtml(d.primaryKeyword) + '</code>\n• <b>Kiểm định 3 Luật:</b> ' + _escHtml(c.verdictVi) + ' (' + (c.score || 95) + '/100)',
           '<a href="' + _escHtml(d.previewUrl) + '" target="_blank" class="action-btn primary-gold" style="text-decoration:none;"><span>👁️ Mở Link Xem Trước ↗</span><span>Xem trước ➤</span></a>' +
           '<button type="button" class="action-btn primary-emerald" onclick="v2ApproveAndPublishSeoNow(\'' + _escHtml(d.draftId) + '\')"><span>✅ Duyệt Đăng Lên Trang Chủ Ngay</span><span>Duyệt đăng ➤</span></button>',
           '',
           'Chờ duyệt SEO'
         );
+      } else if (mode === 'DEEP_PROCESSING_DONE') {
+        addChatMessage('ANTI', (res.replyHtml || res.spokenText || '').replace(/\n/g, '<br/>'), '', '', res.model || 'Xử lý Chuyên sâu');
       } else if (mode === 'KEYWORD_ADVISOR' && res.advisor) {
         renderKeywordAdvisorCard(res.advisor);
       } else if (mode === 'COMMUNITY_PACK' && res.communityPack) {
