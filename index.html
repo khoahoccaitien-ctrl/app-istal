@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="APP ISTAL" />
   <title>APP ISTAL — VIỆN KHOA HỌC CÔNG NGHỆ VÀ PHÁP LUẬT</title>
-  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="manifest" href="https://agent.khoahocvaphapluat.vn/webhook/app-istal?manifest=1&v=2026_v15" />
   <link rel="apple-touch-icon" sizes="180x180" href="https://agent.khoahocvaphapluat.vn/webhook/istal-logo-icon.png" />
   <link rel="icon" type="image/png" href="https://agent.khoahocvaphapluat.vn/webhook/istal-logo-icon.png" />
   <style>
@@ -2766,9 +2766,21 @@
       }, 'Video vừa sửa (' + res.revisionResult.costVnd.toLocaleString('vi-VN') + 'đ)');
     }
 
+    function v2ToggleGeoTag(uid, place) {
+      const el = document.getElementById('v2Geo_' + uid);
+      if (!el) return;
+      const cur = el.value.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+      const idx = cur.indexOf(place);
+      if (idx >= 0) cur.splice(idx, 1);
+      else cur.push(place);
+      el.value = cur.join(', ');
+    }
+
     function renderV2ProposalCard(prop) {
       const uid = 'p_' + (Date.now() % 100000);
       const m = prop.metaStrategy || {};
+      const adv = m.advisoryTargeting || {};
+      const sel = m.selectedTargeting || {};
       const g = prop.geminiAnalysis || {};
       const c = prop.legalCritic || {};
       const scenes = g.dialogueScenes || [];
@@ -2779,27 +2791,42 @@
         '</div>';
       }).join('');
 
+      const geoChips = ['TP. Hồ Chí Minh', 'Bình Dương', 'Đồng Nai', 'Tây Ninh', 'Cần Thơ', 'Hà Nội', 'Toàn quốc'].map(function(pl) {
+        return '<button type="button" onclick="v2ToggleGeoTag(\'' + uid + '\', \'' + pl + '\')" style="padding:3px 7px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#93c5fd;font-size:11px;cursor:pointer;">+ ' + pl + '</button>';
+      }).join('');
+
       const tierBtns = (prop.videoBudgetTiers || []).map(function(t) {
         const cls = t.recommended ? 'action-btn primary-gold' : (t.priceVnd === 0 ? 'action-btn primary-emerald' : 'action-btn');
         return '<button type="button" class="' + cls + '" onclick="v2ApproveVideoTier(\'' + _escHtml(prop.proposalId) + '\', \'' + _escHtml(t.tierId) + '\', \'' + uid + '\')">' +
           '<span>✅ ' + _escHtml(t.label) + ' — <small>' + _escHtml(t.spec) + '</small></span>' +
-          '<span>Duyệt &amp; Tạo ➤</span>' +
+          '<span>Duyệt &amp; Dựng Video ➤</span>' +
         '</button>';
       }).join('');
 
       const summaryHtml =
         '<div style="display:flex;flex-direction:column;gap:8px;">' +
           '<div style="background:rgba(37,99,235,0.16);border-left:4px solid #3b82f6;padding:8px 10px;border-radius:8px;font-size:12.5px;">' +
-            '<b style="color:#93c5fd;">① AI META PHÂN TÍCH CHIẾN LƯỢC QUẢNG CÁO:</b><br/>' +
-            '• <b>Mục tiêu &amp; Khách hàng:</b> ' + _escHtml(m.objective) + ' | ' + _escHtml(m.audience) + '<br/>' +
-            '• <b>Địa bàn &amp; Hook 3s:</b> ' + _escHtml(m.geo) + ' · ' + _escHtml(m.hook3s) +
+            '<b style="color:#93c5fd;">① THAM MƯU TRƯỞNG CMO (' + _escHtml(m.engine || 'Meta AI / Gemini') + '):</b><br/>' +
+            (m.weaknessesFound ? ('• <b>Bắt bệnh kịch bản:</b> ' + _escHtml(m.weaknessesFound) + '<br/>') : '') +
+            '• <b>Mục tiêu &amp; Hook 3s:</b> ' + _escHtml(m.objective) + ' · ' + _escHtml(m.hook3s) + '<br/>' +
+            '• <b>Gợi ý tham khảo từ AI:</b> Tuổi <code>' + _escHtml(adv.tuoi_goi_y || '28-55') + '</code> · ' + _escHtml(adv.doi_tuong_goi_y || m.audience) + ' · Khu vực: ' + _escHtml(adv.vi_tri_goi_y || m.geo) +
+          '</div>' +
+          '<div style="background:rgba(99,102,241,0.14);border:1px solid #6366f1;padding:10px;border-radius:8px;font-size:12px;">' +
+            '<b style="color:#a5b4fc;">🎯 VIỆN TRƯỞNG TRỰC TIẾP CHỌN ĐỘ TUỔI, ĐỐI TƯỢNG &amp; ĐỊA LÝ (AI KHÔNG TỰ SET CỨNG):</b>' +
+            '<div style="display:grid;gap:6px;margin-top:6px;">' +
+              '<div><small style="color:#cbd5e1;">Độ tuổi mục tiêu (VD: 30-50):</small><input id="v2Age_' + uid + '" class="field-box" value="' + _escHtml(sel.ageRange || adv.tuoi_goi_y || '30-50') + '" style="padding:6px 8px;font-size:12px;margin-top:2px;" /></div>' +
+              '<div><small style="color:#cbd5e1;">Đối tượng khách hàng:</small><input id="v2Aud_' + uid + '" class="field-box" value="' + _escHtml(sel.audience || m.audience || '') + '" style="padding:6px 8px;font-size:12px;margin-top:2px;" /></div>' +
+              '<div><small style="color:#cbd5e1;">Khu vực / Địa lý chạy (bấm chạm thêm/bớt hoặc gõ):</small><input id="v2Geo_' + uid + '" class="field-box" value="' + _escHtml(sel.geo || adv.vi_tri_goi_y || 'TP. Hồ Chí Minh, Đồng Nai, Tây Ninh, Cần Thơ') + '" style="padding:6px 8px;font-size:12px;margin-top:2px;" />' +
+                '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">' + geoChips + '</div>' +
+              '</div>' +
+            '</div>' +
           '</div>' +
           '<div style="background:rgba(16,185,129,0.14);border-left:4px solid #10b981;padding:8px 10px;border-radius:8px;font-size:12.5px;">' +
             '<b style="color:#6ee7b7;">② GEMINI KỊCH BẢN NGƯỜI THẬT (ĐA GÓC QUAY · ĐỐI THOẠI · THUYẾT MINH):</b><br/>' +
             '• <b>Tiêu đề:</b> ' + _escHtml(g.headline) + '<br/>' +
             '• <b>Tóm tắt:</b> ' + _escHtml(g.coreIdeaSummary) + '<br/>' +
             '• <b>AI Video đề xuất:</b> ' + _escHtml(g.recommendedVideoAi) +
-            '<details style="margin-top:6px;background:#040d1d;border:1px solid #1e293b;border-radius:6px;padding:6px 8px;">' +
+            '<details open style="margin-top:6px;background:#040d1d;border:1px solid #1e293b;border-radius:6px;padding:6px 8px;">' +
               '<summary style="cursor:pointer;color:#fde047;font-weight:700;font-size:12px;">🎬 Xem chi tiết kịch bản ' + scenes.length + ' phân cảnh người thật &amp; đối thoại giọng Miền Nam</summary>' +
               '<div style="margin-top:6px;font-size:11.5px;">' + scenesHtml + '</div>' +
             '</details>' +
@@ -2813,7 +2840,7 @@
 
       const actionsHtml =
         '<div style="background:#061329;border:1.5px solid var(--gold);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:7px;">' +
-          '<div style="font-size:12.5px;font-weight:800;color:#fde047;">④ XIN DUYỆT NGÂN SÁCH TRƯỚC KHI TẠO VIDEO (CHƯA TRỪ TIỀN):</div>' +
+          '<div style="font-size:12.5px;font-weight:800;color:#fde047;">④ BẤM DUYỆT NGÂN SÁCH ĐỂ AGENT DỰNG THÀNH VIDEO MP4 HIỆN NGAY TẠI ĐÂY:</div>' +
           '<div style="display:flex;gap:8px;align-items:center;font-size:12px;color:#cbd5e1;">' +
             '<span>Khung hình:</span>' +
             '<select id="v2Aspect_' + uid + '" class="field-box" style="width:auto;padding:5px 8px;font-size:12px;">' +
@@ -2824,20 +2851,28 @@
           tierBtns +
         '</div>';
 
-      addChatMessage('ANTI', summaryHtml, actionsHtml, '', 'Chờ duyệt Video · ' + prop.proposalId);
+      addChatMessage('ANTI', summaryHtml, actionsHtml, '', 'Chờ duyệt Tạo Video · ' + prop.proposalId);
     }
 
     async function v2ApproveVideoTier(proposalId, tierId, uid) {
       const arEl = document.getElementById('v2Aspect_' + uid);
       const ar = arEl ? arEl.value : '16:9';
-      showToast('🎬 Đã duyệt ngân sách! Đang dựng Video Người Thật đa góc quay & đối thoại...');
-      const loading = addChatMessage('ANTI', '⏳ <b>Đã xác nhận duyệt ngân sách tạo Video (' + _escHtml(tierId) + ')! Đang dựng phim Người Thật + Giọng Miền Nam...</b>', '', '', 'Đang tạo Video...');
+      const userTargeting = {
+        ageRange: ((document.getElementById('v2Age_' + uid) || {}).value || '').trim(),
+        audience: ((document.getElementById('v2Aud_' + uid) || {}).value || '').trim(),
+        geo: ((document.getElementById('v2Geo_' + uid) || {}).value || '').trim(),
+        chosenByUser: true
+      };
+      STATE.selectedTargeting = userTargeting;
+      showToast('🎬 Đã chốt đối tượng & ngân sách! Đang dựng Video Người Thật đa góc quay...');
+      const loading = addChatMessage('ANTI', '⏳ <b>Đã khóa Tuổi/Đối tượng/Địa lý của Viện trưởng &amp; đang dựng phim Người Thật (' + _escHtml(tierId) + ')...</b>', '', '', 'Đang tạo Video...');
       const res = await callApi({
         action: 'v2_approve_and_create_video',
         proposalId: proposalId,
         tierId: tierId,
         aspectRatio: ar,
-        folder: getFolder()
+        folder: getFolder(),
+        selectedTargeting: userTargeting
       });
       if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
       if (!res || !res.ok || !res.campaign) {
@@ -2878,11 +2913,14 @@
     function renderV2PublishChoiceCard() {
       const uid = 'pub_' + (Date.now() % 100000);
       const c = STATE.v2Connections || {};
-      const ccMasked = (c.creditCard && c.creditCard.masked) || 'Chưa nhập thẻ (Chờ Viện trưởng nhập khi chạy Ads thật)';
+      const ccMasked = (c.creditCard && c.creditCard.masked) || 'Quản lý trực tiếp trên Meta Business Suite / TikTok Ads / Zalo Ads (Không lưu thẻ trong App)';
+      const selT = STATE.selectedTargeting || {};
+      const tgtBadge = (selT.ageRange || selT.geo) ? ('Tuổi <code>' + _escHtml(selT.ageRange || '28-55') + '</code> · Khu vực: <code>' + _escHtml(selT.geo || 'Toàn quốc') + '</code>') : 'Theo cấu hình chiến dịch';
       const html =
-        '📣 <b>CHỌN KÊNH ĐĂNG &amp; CHẾ ĐỘ QUẢNG CÁO (MIỄN PHÍ HOẶC TỐN PHÍ):</b>\n' +
-        '• <b>Trạng thái kết nối thực tế:</b> FB Fanpage (<code>LIVE</code>) · Meta Ads &amp; TikTok/Zalo Ads (<code>Cần User Ads Token / OAuth &amp; Thẻ thật</code>)\n' +
-        '• <b>Thẻ tín dụng:</b> <code>' + _escHtml(ccMasked) + '</code> <i>(Mỗi lần Viện trưởng duyệt mới được dùng tiền)</i>';
+        '📣 <b>BƯỚC DUYỆT CUỐI · CHỌN KÊNH ĐĂNG &amp; NGÂN SÁCH QUẢNG CÁO (0Đ HOẶC TRẢ PHÍ):</b>\n' +
+        '• <b>Đối tượng Viện trưởng chọn:</b> ' + tgtBadge + '\n' +
+        '• <b>Trạng thái kết nối thực tế:</b> FB Fanpage (<code>LIVE</code>) · Meta Ads &amp; TikTok/Zalo Ads (<code>Cần User Token / Funding Source trên BM</code>)\n' +
+        '• <b>Quy tắc Bảo mật Thẻ (ẢNH 6):</b> <code>' + _escHtml(ccMasked) + '</code>';
 
       const form =
         '<div style="background:#061329;border:1.5px solid var(--emerald);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;">' +
@@ -2905,21 +2943,22 @@
             '<label style="background:#0f172a;border:1px solid #0ea5e9;border-radius:8px;padding:8px;cursor:pointer;"><input id="v2chk_ZL_' + uid + '" type="checkbox" checked /> 💬 Zalo</label>' +
           '</div>' +
           '<div id="v2PaidBox_' + uid + '" class="hidden" style="background:#040d1d;border:1px solid #f59e0b;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;">' +
-            '<b style="color:#fde047;">💳 Ngân sách từng nền tảng đã tick (VNĐ) &amp; Phê duyệt Thẻ:</b>' +
+            '<b style="color:#fde047;">💳 Ngân sách từng nền tảng đã tick (VNĐ) &amp; Funding Source:</b>' +
             '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">' +
               '<div><small>Facebook (VNĐ)</small><input id="v2bud_FB_' + uid + '" type="number" value="500000" step="100000" class="field-box" style="padding:6px;font-size:12px;" /></div>' +
               '<div><small>TikTok (VNĐ)</small><input id="v2bud_TT_' + uid + '" type="number" value="500000" step="100000" class="field-box" style="padding:6px;font-size:12px;" /></div>' +
               '<div><small>Zalo (VNĐ)</small><input id="v2bud_ZL_' + uid + '" type="number" value="300000" step="100000" class="field-box" style="padding:6px;font-size:12px;" /></div>' +
             '</div>' +
             '<div><small>Số ngày chạy (Tự ngắt khi hết hạn):</small><input id="v2days_' + uid + '" type="number" value="3" min="1" max="30" class="field-box" style="width:120px;padding:6px;font-size:12px;" /></div>' +
-            '<details style="background:#0b172c;padding:7px;border-radius:6px;border:1px solid #334155;">' +
-              '<summary style="cursor:pointer;color:#93c5fd;font-weight:700;font-size:11.5px;">+ Nhập/Cập nhật Thẻ tín dụng cho lần duyệt này (tùy chọn)</summary>' +
-              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">' +
-                '<input id="v2cnum_' + uid + '" type="text" placeholder="Số thẻ hoặc 4 số cuối..." class="field-box" style="padding:6px;font-size:11.5px;" />' +
-                '<input id="v2cexp_' + uid + '" type="text" placeholder="MM/YY" class="field-box" style="padding:6px;font-size:11.5px;" />' +
+            '<div style="background:#0b172c;padding:8px;border-radius:6px;border:1px solid #334155;font-size:11.5px;color:#cbd5e1;">' +
+              '🛡️ <b>Tuân thủ ẢNH 6 (Meta AI Video):</b> App <b>KHÔNG</b> hỏi và <b>KHÔNG</b> lưu số thẻ tín dụng. Vui lòng gắn thẻ sẵn trong Business Manager / TikTok Ads / Zalo Ads — Agent chỉ kích hoạt bằng <code>funding_source</code> có sẵn sau khi duyệt.' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">' +
+                '<a href="https://adsmanager.facebook.com/adsmanager/manage/billing" target="_blank" style="padding:4px 8px;border-radius:5px;background:#1d4ed8;color:#fff;text-decoration:none;font-size:11px;font-weight:700;">💳 Gắn Thẻ Meta BM ↗</a>' +
+                '<a href="https://ads.tiktok.com/" target="_blank" style="padding:4px 8px;border-radius:5px;background:#be123c;color:#fff;text-decoration:none;font-size:11px;font-weight:700;">🎵 Gắn Thẻ TikTok Ads ↗</a>' +
+                '<a href="https://ads.zalo.me/" target="_blank" style="padding:4px 8px;border-radius:5px;background:#0369a1;color:#fff;text-decoration:none;font-size:11px;font-weight:700;">💬 Nạp Zalo Ads ↗</a>' +
               '</div>' +
-            '</details>' +
-            '<label style="color:#fde047;font-weight:800;font-size:12px;cursor:pointer;"><input id="v2ApproveSpend_' + uid + '" type="checkbox" /> ✅ Tôi duyệt chi đúng số tiền trên (chỉ sử dụng tiền cho lần duyệt này)</label>' +
+            '</div>' +
+            '<label style="color:#fde047;font-weight:800;font-size:12px;cursor:pointer;"><input id="v2ApproveSpend_' + uid + '" type="checkbox" /> ✅ Tôi duyệt chi đúng số tiền trên qua funding_source nền tảng</label>' +
           '</div>' +
           '<button type="button" class="action-btn primary-gold" onclick="v2SubmitPublishAndAds(\'' + uid + '\')">' +
             '<span>🚀 Xác Nhận Triển Khai Ngay Lên Các Nền Tảng Đã Chọn</span><span>Thực thi ➤</span>' +
@@ -2965,8 +3004,6 @@
         return;
       }
 
-      const cnumEl = document.getElementById('v2cnum_' + uid);
-      const cexpEl = document.getElementById('v2cexp_' + uid);
       showToast('🚀 Đang triển khai chiến dịch lên các kênh đã chọn...');
       const loading = addChatMessage('ANTI', '⏳ <b>Đang xuất bản &amp; khóa cấu hình từng nền tảng (' + plats.join(', ') + ')...</b>', '', '', 'Đang xuất bản...');
       const res = await callApi({
@@ -2976,8 +3013,7 @@
         perPlatformBudgets: perBudgets,
         durationDays: days,
         cardSpendApproved: Boolean(approvedChk),
-        cardNumber: cnumEl ? cnumEl.value : '',
-        expiry: cexpEl ? cexpEl.value : '',
+        selectedTargeting: STATE.selectedTargeting || (STATE.lastCampaign && STATE.lastCampaign.selectedTargeting) || {},
         campaign: STATE.lastCampaign || { cid: 'QC-ISTAL', headline: STATE.userIdea || 'Giải pháp Viện ISTAL' },
         ccList: getCcList()
       });
@@ -3718,7 +3754,13 @@
         return;
       }
       const mode = res.mode || 'CHAT';
-      if (mode === 'PROPOSAL_CARD' && res.proposal) {
+      if (mode === 'VIDEO_CARD' && res.campaign) {
+        STATE.lastCampaign = res.campaign;
+        if (res.scriptHtml) {
+          addChatMessage('ANTI', '📜 <b>KỊCH BẢN MỚI NHẤT KÈM THEO VIDEO:</b>\n\n' + res.scriptHtml, '', '', 'Kịch bản chi tiết');
+        }
+        renderV2VideoCreatedCard(res.campaign, (res.campaign.approvedVideoTier && res.campaign.approvedVideoTier.label) || 'Video Người Thật');
+      } else if (mode === 'PROPOSAL_CARD' && res.proposal) {
         STATE.v2Connections = res.proposal.connections || {};
         renderV2ProposalCard(res.proposal);
       } else if (mode === 'REVISION_QUOTE' && res.revisionQuote) {
@@ -3825,20 +3867,29 @@
       const p = pack.posts || {};
       const ch = pack.channels || {};
       const cr = pack.legalCritic || {};
-      const fbg = (ch.fbGroups || []).map(function(g, idx) {
+      const fbgList = ch.fbGroups || [];
+      const directCnt = fbgList.filter(function(g) { return g.url && g.url.indexOf('/groups/') > 0 && g.url.indexOf('/search/') === -1; }).length;
+      const fbg = fbgList.map(function(g, idx) {
+        const isDirect = g.url && g.url.indexOf('/groups/') > 0 && g.url.indexOf('/search/') === -1;
+        const badge = isDirect ? '🟢' : '🔍';
         return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0;">' +
-          '<a href="' + _escHtml(g.url) + '" target="_blank" style="color:#93c5fd;font-size:12px;text-decoration:none;flex:1;">📘 ' + _escHtml(g.name) + ' ↗</a>' +
+          '<a href="' + _escHtml(g.url) + '" target="_blank" style="color:' + (isDirect ? '#93c5fd' : '#cbd5e1') + ';font-size:12px;text-decoration:none;flex:1;">' + badge + ' ' + _escHtml(g.name) + ' ↗</a>' +
           '<button type="button" onclick="copyTextEl(\'' + uid + (idx % 2 === 0 ? '_fb' : '_wa') + '\', this); window.open(\'' + _escHtml(g.url) + '\', \'_blank\');" style="padding:3px 7px;border-radius:5px;border:none;background:#1e40af;color:#fff;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;">📋 Copy & Mở</button>' +
         '</div>';
       }).join('');
       const faw = (ch.freeAdWebsites || []).map(function(w) {
-        return '<a href="' + _escHtml(w.url) + '" target="_blank" style="display:block;color:#6ee7b7;font-size:12px;margin:4px 0;text-decoration:none;">🌐 ' + _escHtml(w.name) + ' ↗</a>';
+        const stTxt = w.automationMode === 'AUTO_API' ? '🟢 Tự động 100% API' : (w.reachable ? ('🟢 Sống (HTTP ' + (w.httpStatus || 200) + ') · 1-Chạm') : '🟡 1-Chạm');
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:4px 0;">' +
+          '<a href="' + _escHtml(w.postPath || w.url) + '" target="_blank" style="color:#6ee7b7;font-size:12px;text-decoration:none;flex:1;">🌐 ' + _escHtml(w.name) + ' ↗</a>' +
+          '<span style="font-size:10.5px;color:#fde047;white-space:nowrap;">' + stTxt + '</span>' +
+        '</div>';
       }).join('');
 
       addChatMessage(
         'ANTI',
-        '📣🌐 <b>AGENT ĐĂNG BÀI HỘI NHÓM FB &amp; WEBSITE QUẢNG CÁO MIỄN PHÍ:</b>\n' +
-        '<div style="font-size:12px;color:#fde047;margin:4px 0;">🛡️ Kiểm định Luật: ' + _escHtml(cr.verdictVi || 'ĐẠT CHUẨN') + ' (' + (cr.score || 95) + '/100)</div>' +
+        '📣🌐 <b>AGENT TÌM KIẾM &amp; ĐĂNG BÀI HỘI NHÓM FB + WEBSITE QUẢNG CÁO MIỄN PHÍ:</b>\n' +
+        '<div style="font-size:12px;color:#fde047;margin:4px 0;">🛡️ Kiểm định Luật: ' + _escHtml(cr.verdictVi || 'ĐẠT CHUẨN') + ' (' + (cr.score || 95) + '/100) · Direct FB Groups: <code>' + directCnt + '</code></div>' +
+        '<button type="button" onclick="discoverCommunityGroupsNow()" class="action-btn primary-emerald" style="margin-bottom:8px;"><span>🔎 Chạy Agent Tự Động Tìm Hội Nhóm FB &amp; Kiểm Tra Web Miễn Phí</span><span>Quét ngay ➤</span></button>' +
         '<div style="font-size:11.5px;color:#cbd5e1;background:#081226;padding:8px;border-radius:8px;margin-bottom:8px;">ℹ️ ' + _escHtml(pack.honestAutomationNote || '') + '</div>' +
         '<div style="margin-bottom:8px;"><b style="color:#93c5fd;font-size:12px;">1️⃣ MẪU BÀI HỘI NHÓM FACEBOOK (Biến thể chống spam):</b>' +
           '<textarea id="' + uid + '_fb" rows="4" readonly style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#f8fafc;font-size:12px;">' + _escHtml(p.fbGroupPost || '') + '</textarea>' +
@@ -3861,7 +3912,7 @@
           '<button type="button" onclick="runFbGroupAgentNow()" class="action-btn primary-gold"><span>🤖 Chạy Agent Tự Động Đăng Hội Nhóm FB (Chrome VPS)</span><span>Chạy Agent ➤</span></button>' +
         '</div>' +
         '<div style="background:#050b16;padding:10px;border-radius:10px;border:1px solid #334155;">' +
-          '<b style="color:#fde047;font-size:12px;">🔗 DANH SÁCH HỘI NHÓM FB &amp; WEB ĐĂNG TIN MIỄN PHÍ (DÁN LINK NHÓM CỤ THỂ DẠNG /groups/ID):</b>' + fbg + '<hr style="border:none;border-top:1px dashed #334155;margin:6px 0;"/>' + faw +
+          '<b style="color:#fde047;font-size:12px;">🔗 DANH SÁCH HỘI NHÓM FB &amp; WEB ĐĂNG TIN MIỄN PHÍ:</b>' + fbg + '<hr style="border:none;border-top:1px dashed #334155;margin:6px 0;"/>' + faw +
           '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">' +
             '<input id="' + uid + '_cname" placeholder="Tên Nhóm FB / Web mới" style="flex:1;min-width:120px;padding:6px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;" />' +
             '<input id="' + uid + '_curl" placeholder="https://www.facebook.com/groups/..." style="flex:1;min-width:140px;padding:6px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;" />' +
@@ -3870,6 +3921,24 @@
         '</div>',
         '', '', 'Gói Cộng Đồng & Rao Vặt'
       );
+    }
+
+    async function discoverCommunityGroupsNow() {
+      showToast('🔎 Agent đang tìm hội nhóm Facebook thật & kiểm tra web miễn phí...');
+      const ld = addChatMessage('ANTI', '⏳ <b>Agent Tìm Kiếm Đang Quét Hội Nhóm Facebook (Luật sư, ISO, Chủ DN, AI Agent) &amp; Kiểm Tra HTTP Website Miễn Phí...</b>', '', '', 'Đang quét...');
+      const disc = await callApi({ action: 'v3_discover_groups_and_sites', topic: STATE.userIdea || 'Luật sư uy tín, ISO, AI Agent' });
+      const pack = await callApi({ action: 'v3_generate_community_pack', topic: STATE.userIdea || 'Luật sư uy tín, ISO, AI Agent' });
+      if (ld && ld.parentNode) ld.parentNode.removeChild(ld);
+      if (disc && disc.ok) {
+        addChatMessage(
+          'ANTI',
+          '✅ <b>ĐÃ QUÉT XONG DANH SÁCH HỘI NHÓM FB &amp; WEB MIỄN PHÍ!</b>\n' +
+          '• <b>Nhóm FB link trực tiếp vừa tìm/hiện có:</b> <code>' + (disc.directGroupsCount || 0) + '</code> nhóm\n' +
+          '• <b>Website quảng cáo miễn phí đã kiểm tra sống:</b> <code>' + ((disc.freeAdWebsites || []).length) + '</code> trang (kèm báo cáo Telegram)',
+          '', '', 'Tìm kiếm xong'
+        );
+      }
+      if (pack && pack.ok) renderCommunityPackCard(pack);
     }
 
     async function saveFbSessionNow(uid) {
@@ -3922,9 +3991,20 @@
       if (res) renderConnectionAuditCard(res);
     }
 
+    async function checkLiveMetaAdsInChat() {
+      showToast('📊 Đang đọc CPC / CTR / Funding Source từ Meta Ads API...');
+      const res = await callApi({ action: 'v2_meta_ads_insights' });
+      if (res && res.live) {
+        addChatMessage('ANTI', '📊 <b>BÁO CÁO META ADS TẦNG 2 (' + _escHtml(res.adAccountId) + '):</b>\n• <b>Funding Source (Thẻ BM):</b> <code>' + _escHtml(res.fundingSourceDisplay) + '</code>\n• ' + (res.cmoOptimizationAdvice || []).map(_escHtml).join('\n• '), '', '', 'Meta Ads Live');
+      } else {
+        addChatMessage('ANTI', '⚠️ <b>Chưa đọc được Meta Ads Insights:</b> ' + _escHtml((res && res.error) || 'Cần cấp quyền ads_management & ads_read tại cổng ?meta_connect=1'), '', '', 'Thiếu quyền Ads');
+      }
+    }
+
     function renderConnectionAuditCard(audit) {
       const fb = audit.facebook || {};
       const z = audit.zalo || {};
+      const ml = audit.metaLlamaApi || {};
       const zaloPortal = audit.zaloConnectPortalUrl || 'https://agent.khoahocvaphapluat.vn/webhook/app-istal?zalo_connect=1';
       const metaPortal = audit.metaConnectPortalUrl || 'https://agent.khoahocvaphapluat.vn/webhook/app-istal?meta_connect=1';
       const dot = function(ok) { return ok ? '🟢' : '🔴'; };
@@ -3933,20 +4013,22 @@
       addChatMessage(
         'ANTI',
         '🔌🔎 <b>XÁC NHẬN TRUNG THỰC KẾT NỐI META AI, FACEBOOK, ZALO &amp; TIKTOK:</b>\n\n' +
-        '• <b>1. Về Meta AI (meta.ai) vs Mã EAAQ...:</b> ' + _escHtml(audit.metaAiExplanation || 'Meta AI tiêu dùng không cấp API; mã EAAQ là Token Graph API Facebook.') + '\n' +
+        '• <b>1. Meta AI &amp; Meta Graph API:</b> ' + _escHtml(audit.metaAiExplanation || '') + '\n' +
+        '• ' + dot(ml.live) + ' <b>Meta Llama-4 API (api.llama.com):</b> ' + _escHtml(ml.note || '') + '\n' +
         (fb.fbUserName ? ('• 👤 <b>Chủ Token đang lưu:</b> ' + _escHtml(fb.fbUserName) + ' · Quyền đã cấp: <code>' + _escHtml(grantedStr) + '</code>' + declinedStr + '\n') : '') +
         '• ' + dot(fb.pageLive) + ' <b>Fanpage FB:</b> ' + (fb.pageLive ? ('ĐANG SỐNG (' + _escHtml(fb.pageName) + ')') : _escHtml(fb.pageError)) + '\n' +
         '• ' + dot(fb.inboxMessaging) + ' <b>Trả lời Tin nhắn Messenger:</b> ' + (fb.inboxMessaging ? 'SỐNG' : 'CHƯA CÓ QUYỀN (<code>pages_messaging</code> bị declined/chưa cấp)') + '\n' +
         '• ' + dot(fb.postCommentsRead) + ' <b>Quản lý Bình luận Bài viết FB:</b> ' + (fb.postCommentsRead ? 'SỐNG' : 'CHƯA CẤP QUYỀN (<code>pages_read_user_content</code>)') + '\n' +
         '• ' + dot(fb.adsManagerApi) + ' <b>Meta Ads Manager:</b> ' + (fb.adsManagerApi ? 'SỐNG' : ('CHƯA BẬT (' + _escHtml(fb.adsError || 'Thiếu quyền ads_management') + ')')) + '\n' +
-        '• ' + dot(z.live) + ' <b>Zalo OA Viện (0965.498.222):</b> ' + _escHtml(z.note || '') + '\n\n' +
+        '• ' + dot(z.live) + ' <b>Zalo OA Viện (0965.498.222 — Gói Cơ Bản):</b> ' + _escHtml(z.note || '') + '\n\n' +
         '<div style="background:#081226;border:1px solid #38bdf8;border-radius:10px;padding:9px;margin-top:6px;">' +
           '<b style="color:#7dd3fc;font-size:12px;">📲 LINK GỬI CHO CHỊ ĐÀO BẤM ĐỂ KẾT NỐI ZALO VIỆN VỚI APP:</b>' +
           '<input id="zaloLinkShareBox" readonly value="' + _escHtml(zaloPortal) + '" style="width:100%;box-sizing:border-box;margin:5px 0;padding:7px;border-radius:6px;border:1px solid #475569;background:#020617;color:#fde047;font-size:11.5px;font-family:monospace;" />' +
           '<button type="button" onclick="copyTextEl(\'zaloLinkShareBox\', this)" class="action-btn primary-emerald"><span>📋 Copy Link Kết Nối Zalo Cho Chị Đào</span><span>Copy Link</span></button>' +
         '</div>',
-        '<a href="' + _escHtml(metaPortal) + '" target="_blank" class="action-btn primary-gold" style="text-decoration:none;"><span>🔑 Mở Cổng Cấp Quyền Meta / FB Inbox &amp; Ads ↗</span><span>Mở cổng Meta ➤</span></a>' +
-        '<a href="' + _escHtml(zaloPortal) + '" target="_blank" class="action-btn" style="text-decoration:none;"><span>💬 Mở Trang Kết Nối Zalo OA (Cho Đào) ↗</span><span>Mở trang Zalo ➤</span></a>',
+        '<a href="' + _escHtml(metaPortal) + '" target="_blank" class="action-btn primary-gold" style="text-decoration:none;"><span>🔑 Mở Cổng Bấm 1-Chạm Kết Nối Meta / Ads ↗</span><span>Mở cổng Meta ➤</span></a>' +
+        '<a href="' + _escHtml(zaloPortal) + '" target="_blank" class="action-btn" style="text-decoration:none;"><span>💬 Mở Trang Kết Nối Zalo OA (Cho Đào) ↗</span><span>Mở trang Zalo ➤</span></a>' +
+        '<button type="button" onclick="checkLiveMetaAdsInChat()" class="action-btn"><span>📊 Đọc Meta Ads &amp; Funding Source (Tầng 2)</span><span>Kiểm tra Ads ➤</span></button>',
         '',
         'Kiểm chứng API thật'
       );
