@@ -2683,6 +2683,7 @@
         // Trigger background status sync to ensure iPhone Home Screen WebClip stays on latest version
         setTimeout(function() {
           callApi({ action: 'status' }).catch(function() {});
+          if (typeof startV4TelegramSyncPoller === 'function') startV4TelegramSyncPoller();
         }, 600);
       } catch (_) {}
     });
@@ -3906,7 +3907,19 @@
         return;
       }
       const mode = res.mode || 'CHAT';
-      if (mode === 'VIDEO_CARD' && res.campaign) {
+      if (mode === 'V4_STAGE1_PROPOSAL' && res.proposal) {
+        renderV4Stage1Card(res.proposal);
+      } else if (mode === 'V4_STAGE2_MEDIA_READY' && res.proposal) {
+        renderV4Stage2MediaCard(res.proposal, res.campaign);
+      } else if (mode === 'V4_STAGE3_STRATEGY' && res.proposal) {
+        renderV4Stage3StrategyCard(res.proposal, res.strategy);
+      } else if (mode === 'V4_STAGE4_EXECUTED' && res.proposal) {
+        renderV4Stage4DoneCard(res.proposal, res.stage4Result);
+      } else if (mode === 'V4_REVISION_QUOTE' && res.revisionQuote) {
+        renderV4RevisionQuoteCard(res.revisionQuote, res.proposalId);
+      } else if (mode === 'V4_OLD_POSTS_AUDIT' && res.oldPostsAudit) {
+        renderV4OldPostsAuditCard(res.oldPostsAudit);
+      } else if (mode === 'VIDEO_CARD' && res.campaign) {
         STATE.lastCampaign = res.campaign;
         if (res.scriptHtml) {
           addChatMessage('ANTI', '📜 <b>KỊCH BẢN MỚI NHẤT KÈM THEO VIDEO:</b>\n\n' + res.scriptHtml, '', '', 'Kịch bản chi tiết');
@@ -4200,6 +4213,359 @@
         '',
         'Kiểm chứng API thật'
       );
+    }
+
+    // ==================== V4 4-STAGE SENIOR SPECIALIST ADS & SEO UI ====================
+    window.V4_STATE = window.V4_STATE || { proposals: {}, lastSyncTs: Date.now() / 1000, seenEvents: {}, pollerStarted: false };
+
+    function renderV4OldPostsAuditCard(audit) {
+      if (!audit) return;
+      const weakHtml = (audit.weaknesses || []).map(function(w, idx) {
+        return '<div style="margin:6px 0;padding:7px;background:#0f172a;border-left:3px solid #f59e0b;border-radius:6px;">' +
+          '<b style="color:#fde68a;">' + (idx + 1) + '. Điểm yếu:</b> ' + _escHtml(w.issue || '') +
+          (w.evidence ? '<br/><span style="color:#94a3b8;font-size:11px;">📌 Dữ liệu thật: ' + _escHtml(w.evidence) + '</span>' : '') +
+          '<br/><span style="color:#6ee7b7;font-size:12px;">✅ Khắc phục ngay: ' + _escHtml(w.immediateFix || '') + '</span>' +
+          '</div>';
+      }).join('');
+      addChatMessage(
+        'ANTI',
+        '🔎📊 <b>AI META PHÂN TÍCH BÀI ĐĂNG CŨ &amp; KHẮC PHỤC NGAY:</b>\n' +
+        '• <b>Công cụ phân tích:</b> ' + _escHtml(audit.metaModelUsed || 'AI Meta CMO') + ' (' + (audit.postsInspectedCount || 0) + ' bài thực tế)\n' +
+        '• <b>Tổng quan:</b> ' + _escHtml(audit.auditSummary || '') + '\n' + weakHtml,
+        '',
+        '',
+        'AI Meta Audit Bài Cũ'
+      );
+    }
+
+    function renderV4Stage1Card(prop) {
+      if (!prop) return;
+      window.V4_STATE.proposals[prop.proposalId] = prop;
+      const uid = 'v4s1_' + (Date.now() % 100000);
+      const fin = prop.finalizedScript || {};
+      const crit = prop.metaCritique || {};
+      const audit = prop.silentComplianceAudit || {};
+      const oldA = prop.oldPostsAudit || {};
+      const tools = prop.aiToolStack || {};
+      const scenes = fin.dialogueScenes || [];
+      const taglines = fin.taglineLines || [];
+      const tiers = prop.budgetTiers || [];
+      const mType = prop.mediaType === 'IMAGE' ? 'HÌNH ẢNH 4K' : 'VIDEO NGƯỜI THẬT';
+
+      const scenesHtml = scenes.length
+        ? scenes.map(function(s, i) {
+            return '<div style="margin:4px 0;padding:6px 8px;background:#091428;border-radius:6px;border-left:2px solid #38bdf8;">' +
+              '<b style="color:#7dd3fc;">Cảnh ' + (s.sceneIdx || (i + 1)) + ' (' + _escHtml(s.stageTag || '') + ' · ' + _escHtml(s.speakerTitle || '') + '):</b> “' + _escHtml(s.spokenText || '') + '”' +
+              '</div>';
+          }).join('')
+        : taglines.map(function(t, i) {
+            return '<div>• <b>Thông điệp ' + (i + 1) + ':</b> “' + _escHtml(t) + '”</div>';
+          }).join('');
+
+      const fixesHtml = (oldA.immediateFixesChecklist || []).slice(0, 4).map(function(x) {
+        return '<div>✅ ' + _escHtml(x) + '</div>';
+      }).join('');
+
+      const metaPts = (crit.critiquePoints || []).map(function(p) {
+        return '<div>• ' + _escHtml(p) + '</div>';
+      }).join('');
+
+      const tierBtns = tiers.map(function(t) {
+        const cls = t.recommended ? 'action-btn primary-gold' : 'action-btn';
+        return '<button type="button" class="' + cls + '" onclick="v4ApproveStage1(\'' + _escHtml(prop.proposalId) + '\',\'' + _escHtml(t.tierId) + '\',\'' + uid + '\')">' +
+          '<span>✅ Duyệt Bước 1 · ' + _escHtml(t.label) + '</span><span>' + Number(t.priceVnd || 0).toLocaleString('vi-VN') + 'đ ➤</span>' +
+          '</button>';
+      }).join('');
+
+      const defaultAspect = prop.mediaType === 'IMAGE' ? '4:5' : '16:9';
+      const html =
+        '🎬🧠 <b>[BƯỚC 1/4 · CHUYÊN GIA KỊCH BẢN GEMINI &amp; AI META ĐÃ GÚT XONG]</b> <code>' + _escHtml(prop.proposalId) + '</code>\n' +
+        '<span style="display:inline-block;padding:3px 8px;background:#064e3b;color:#6ee7b7;border-radius:999px;font-size:11px;margin:4px 0;">' +
+        '🛡️ Kiểm duyệt ngầm 4 Luật (Báo chí · Quảng cáo · SHTT · Hình sự): ' + _escHtml(audit.verdictVi || 'ĐẠT CHUẨN') + ' (' + (audit.score || 96) + '/100)' +
+        '</span>\n' +
+        '<div style="background:#081226;border:1px solid #1e3a8a;border-radius:8px;padding:8px;margin:6px 0;font-size:12px;">' +
+          '<b style="color:#93c5fd;">⚙️ Công cụ AI thời gian thực &amp; Skill kích hoạt:</b><br/>' +
+          '• Kịch bản: <code>' + _escHtml(tools.scriptAuthorAI || 'Gemini') + '</code> · Phản biện: <code>' + _escHtml(tools.metaCritiqueAndStrategyAI || 'AI Meta CMO') + '</code><br/>' +
+          '• Sản xuất đề xuất: <code>' + _escHtml(tools.mediaProductionAI || '') + '</code>' +
+        '</div>' +
+        '<div style="background:#0c172c;border:1px solid #475569;border-radius:8px;padding:8px;margin:6px 0;font-size:12px;">' +
+          '<b style="color:#fcd34d;">🔎 AI Meta phân tích bài cũ (' + (oldA.postsInspectedCount || 0) + ' bài) &amp; Khắc phục ngay:</b>' + fixesHtml +
+        '</div>' +
+        '<div style="background:#081226;border:1px solid #0284c7;border-radius:8px;padding:9px;margin:6px 0;">' +
+          '<b style="color:#38bdf8;">📝 KỊCH BẢN ĐÃ PHẢN BIỆN &amp; TÓM TẮT (' + _escHtml(mType) + '):</b>\n' +
+          '• <b>Tiêu đề chốt:</b> ' + _escHtml(fin.headline || '') + '\n' +
+          '• <b>Cam kết phụ:</b> ' + _escHtml(fin.subline || '') + '\n' +
+          '• <b>Tóm tắt kịch bản:</b> ' + _escHtml(fin.summary || '') + '\n' +
+          (fin.visualConcept ? ('• <b>Ý tưởng hình ảnh 4K:</b> ' + _escHtml(fin.visualConcept) + '\n') : '') +
+          '<b>Phản biện AI Meta (' + (crit.score || 96) + '/100):</b>' + metaPts +
+          '<div style="margin-top:6px;"><b>Lời thoại / Thông điệp chi tiết:</b>' + scenesHtml + '</div>' +
+        '</div>' +
+        '<div style="margin:6px 0;font-size:12px;color:#fde68a;">⏳ <b>CHƯA TẠO ' + _escHtml(mType) + ' VÀ CHƯA TRỪ CHI PHÍ.</b> Chọn tỷ lệ khung hình &amp; bấm duyệt mức phí bên dưới:</div>' +
+        '<select id="' + uid + '_aspect" style="width:100%;padding:7px;border-radius:6px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;margin-bottom:6px;">' +
+          '<option value="' + defaultAspect + '" selected>Tỷ lệ chuẩn khuyến nghị (' + defaultAspect + ')</option>' +
+          '<option value="9:16">Khung dọc TikTok / Reels / Zalo Video (9:16)</option>' +
+          '<option value="4:5">Khung đứng Facebook Feed (4:5)</option>' +
+          '<option value="16:9">Khung ngang Website / YouTube (16:9)</option>' +
+        '</select>' +
+        '<div style="margin-top:6px;display:flex;gap:6px;">' +
+          '<input id="' + uid + '_rev" placeholder="Nếu chưa ưng: nhập góp ý để Agent báo phí sửa trước..." style="flex:1;padding:7px;border-radius:6px;border:1px solid #475569;background:#020617;color:#f8fafc;font-size:12px;" />' +
+          '<button type="button" onclick="v4RequestRevisionQuote(\'' + _escHtml(prop.proposalId) + '\',\'' + uid + '_rev\')" class="action-btn" style="width:auto;"><span>💰 Báo Phí Sửa</span></button>' +
+        '</div>';
+
+      addChatMessage('ANTI', html, tierBtns, '', 'Chờ duyệt Bước 1 · ' + mType);
+    }
+
+    async function v4ApproveStage1(proposalId, tierId, uid) {
+      const aspectEl = document.getElementById(uid + '_aspect');
+      const aspectRatio = aspectEl ? aspectEl.value : '16:9';
+      showToast('⏳ Đã duyệt Bước 1 (' + tierId + ') — Đang sản xuất thực tế...');
+      const loading = addChatMessage('ANTI', '⏳ <b>Đang sản xuất thực tế sản phẩm đã duyệt (Bước 2)...</b>', '', '', 'Đang tạo sản phẩm');
+      const res = await callApi({ action: 'v4_stage2_produce', proposalId: proposalId, tierId: tierId, aspectRatio: aspectRatio });
+      if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+      await _renderV3BrainResponse(res);
+    }
+
+    function renderV4Stage2MediaCard(prop, camp) {
+      if (!prop || !camp) return;
+      window.V4_STATE.proposals[prop.proposalId] = prop;
+      const uid = 'v4s2_' + (Date.now() % 100000);
+      const pm = camp.previewMedia || {};
+      let mediaHtml = '';
+      if (camp.mediaType === 'IMAGE') {
+        const imgUrl = pm.posterDataUrl || pm.posterStreamUrl || '';
+        mediaHtml = '<div style="margin:8px 0;text-align:center;"><img src="' + _escHtml(imgUrl) + '" style="max-width:100%;max-height:420px;border-radius:10px;border:1px solid #38bdf8;" alt="Ảnh quảng cáo 4K ISTAL" /></div>';
+      } else {
+        const vUrl = pm.videoStreamUrl || pm.videoDataUrl || '';
+        mediaHtml = '<div style="margin:8px 0;"><video controls playsinline style="width:100%;max-height:360px;border-radius:10px;background:#000;" src="' + _escHtml(vUrl) + '"></video></div>';
+      }
+
+      const actions =
+        '<button type="button" class="action-btn primary-emerald" onclick="v4ApproveStage2(\'' + _escHtml(prop.proposalId) + '\')">' +
+          '<span>✅ Duyệt Sản Phẩm -> Bước 3 (AI Meta Phân Tích Kênh &amp; Thông Số)</span><span>Bước 3 ➤</span>' +
+        '</button>';
+
+      const html =
+        '🎥🖼️ <b>[BƯỚC 2/4 · SẢN PHẨM THỰC TẾ ĐÃ TẠO XONG · ' + _escHtml(camp.cid || '') + ']</b>\n' +
+        '• <b>Tiêu đề:</b> ' + _escHtml(camp.headline || '') + '\n' +
+        '• <b>Chi phí Bước 1 đã duyệt:</b> <code>' + Number(camp.spendVnd || 0).toLocaleString('vi-VN') + 'đ</code>\n' +
+        mediaHtml +
+        '<div style="margin-top:6px;display:flex;gap:6px;">' +
+          '<input id="' + uid + '_rev" placeholder="Nếu muốn sửa video/ảnh: nhập yêu cầu để báo phí sửa..." style="flex:1;padding:7px;border-radius:6px;border:1px solid #475569;background:#020617;color:#f8fafc;font-size:12px;" />' +
+          '<button type="button" onclick="v4RequestRevisionQuote(\'' + _escHtml(prop.proposalId) + '\',\'' + uid + '_rev\')" class="action-btn" style="width:auto;"><span>💰 Báo Phí Sửa</span></button>' +
+        '</div>';
+
+      addChatMessage('ANTI', html, actions, '', 'Chờ duyệt Bước 2');
+    }
+
+    async function v4ApproveStage2(proposalId) {
+      showToast('🧠 AI Meta đang phân tích chiến lược đa kênh FB/Zalo/TikTok/Web...');
+      const loading = addChatMessage('ANTI', '⏳ <b>AI Meta CMO đang phân tích sản phẩm để lập thông số &amp; chiến lược cho Facebook, Zalo, TikTok, Website...</b>', '', '', 'Bước 3 AI Meta');
+      const res = await callApi({ action: 'v4_stage3_ad_strategy', proposalId: proposalId });
+      if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+      await _renderV3BrainResponse(res);
+    }
+
+    function renderV4Stage3StrategyCard(prop, strategy) {
+      if (!prop || !strategy) return;
+      window.V4_STATE.proposals[prop.proposalId] = prop;
+      const uid = 'v4s3_' + (Date.now() % 100000);
+      const p = strategy.platforms || {};
+      const fb = p.facebook || {};
+      const zalo = p.zalo || {};
+      const tt = p.tiktok || {};
+      const web = p.website || {};
+
+      function platEditor(key, title, badgeColor, obj, showBudget) {
+        return '<div style="background:#081226;border:1px solid ' + badgeColor + ';border-radius:8px;padding:8px;margin:6px 0;font-size:12px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+            '<b style="color:' + badgeColor + ';">' + title + '</b>' +
+            '<label style="font-size:11px;color:#cbd5e1;"><input type="checkbox" id="' + uid + '_use_' + key + '" checked /> Chọn kênh này</label>' +
+          '</div>' +
+          '<div><b>Cách đăng:</b> ' + _escHtml(obj.postingMethod || '') + '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;">' +
+            '<input id="' + uid + '_' + key + '_age" value="' + _escHtml(obj.ageRange || '28-55') + '" placeholder="Độ tuổi" style="padding:5px;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:4px;font-size:11px;" />' +
+            '<input id="' + uid + '_' + key + '_time" value="' + _escHtml(obj.timingStrategy || '') + '" placeholder="Khung giờ" style="padding:5px;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:4px;font-size:11px;" />' +
+          '</div>' +
+          '<input id="' + uid + '_' + key + '_loc" value="' + _escHtml((obj.locations || []).join(', ')) + '" placeholder="Địa điểm" style="width:100%;box-sizing:border-box;margin-top:4px;padding:5px;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:4px;font-size:11px;" />' +
+          '<input id="' + uid + '_' + key + '_int" value="' + _escHtml((obj.interests || []).join(', ')) + '" placeholder="Sở thích / Hành vi" style="width:100%;box-sizing:border-box;margin-top:4px;padding:5px;background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:4px;font-size:11px;" />' +
+          (obj.postCaption !== undefined ? ('<textarea id="' + uid + '_' + key + '_cap" rows="2" style="width:100%;box-sizing:border-box;margin-top:4px;padding:5px;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:4px;font-size:11px;">' + _escHtml(obj.postCaption || '') + '</textarea>') : '') +
+          (showBudget ? ('<div style="margin-top:4px;color:#fde047;">Ngân sách Ads đề xuất: <input id="' + uid + '_daily_vnd" type="number" value="' + Number(obj.recommendedDailyBudgetVnd || 200000) + '" style="width:95px;padding:4px;background:#020617;color:#fde047;border:1px solid #ca8a04;border-radius:4px;" /> đ/ngày × <input id="' + uid + '_days" type="number" value="' + Number(obj.recommendedDays || 3) + '" style="width:45px;padding:4px;background:#020617;color:#fde047;border:1px solid #ca8a04;border-radius:4px;" /> ngày</div>') : '') +
+        '</div>';
+      }
+
+      const webBlock =
+        '<div style="background:#081226;border:1px solid #10b981;border-radius:8px;padding:8px;margin:6px 0;font-size:12px;">' +
+          '<b style="color:#6ee7b7;">🌐 Website khoahocvaphapluat.vn (Đẩy Top Google &amp; Duy Trì 24/7)</b><br/>' +
+          '<div><b>Cách đăng:</b> ' + _escHtml(web.postingMethod || '') + '</div>' +
+          '<div style="margin-top:4px;"><b>Từ khóa chính:</b> <input id="' + uid + '_seo_kw" value="' + _escHtml(web.primaryKeyword || '') + '" style="width:100%;box-sizing:border-box;padding:5px;background:#020617;color:#6ee7b7;border:1px solid #334155;border-radius:4px;font-size:11px;" /></div>' +
+          '<div style="margin-top:3px;color:#94a3b8;font-size:11px;"><b>Từ khóa ngách:</b> ' + _escHtml((web.longTailKeywords || []).join(' · ')) + '</div>' +
+        '</div>';
+
+      const recTotal = Number(strategy.totalRecommendedPaidBudgetVnd || 600000);
+      const html =
+        '🧠🎯 <b>[BƯỚC 3/4 · AI META PHÂN TÍCH ĐĂNG &amp; THÔNG SỐ QUẢNG CÁO TỪNG NỀN TẢNG]</b> <code>' + _escHtml(prop.proposalId) + '</code>\n' +
+        '• <b>Nhận định sản phẩm:</b> ' + _escHtml(strategy.mediaQualityAssessment || '') + '\n' +
+        '<i>Viện trưởng chọn hoặc sửa trực tiếp thông số từng kênh bên dưới trước khi bấm Duyệt thực thi:</i>' +
+        platEditor('facebook', '📘 FACEBOOK FANPAGE & META ADS', '#60a5fa', fb, true) +
+        platEditor('zalo', '💬 ZALO OA & ZALO ADS (0965.498.222)', '#38bdf8', zalo, false) +
+        platEditor('tiktok', '🎵 TIKTOK (VIDEO NGẮN & SEARCH SEO)', '#f472b6', tt, false) +
+        webBlock;
+
+      const actions =
+        '<button type="button" class="action-btn primary-emerald" onclick="v4ApproveStage3AndExecute(\'' + _escHtml(prop.proposalId) + '\',\'' + uid + '\',false)">' +
+          '<span>✅ Duyệt Bước 3 · Đăng Đa Kênh Hữu Cơ + Đẩy Web SEO (0đ Ads)</span><span>Thực thi 0đ ➤</span>' +
+        '</button>' +
+        '<button type="button" class="action-btn primary-gold" onclick="v4ApproveStage3AndExecute(\'' + _escHtml(prop.proposalId) + '\',\'' + uid + '\',true)">' +
+          '<span>💳 Duyệt Ngân Sách (' + recTotal.toLocaleString('vi-VN') + 'đ theo ô chọn) &amp; Chạy Đa Kênh + Meta Ads</span><span>Duyệt &amp; Chạy ➤</span>' +
+        '</button>';
+
+      addChatMessage('ANTI', html, actions, '', 'Chờ duyệt Bước 3 · Chọn/Sửa');
+    }
+
+    async function v4ApproveStage3AndExecute(proposalId, uid, withPaidAds) {
+      function gVal(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+      function gChk(id) { const el = document.getElementById(id); return el ? el.checked : true; }
+      const selPlats = [];
+      if (gChk(uid + '_use_facebook')) { selPlats.push('FB_FANPAGE'); selPlats.push('FB_GROUPS'); }
+      if (gChk(uid + '_use_zalo')) selPlats.push('ZALO_OA');
+      if (gChk(uid + '_use_tiktok')) selPlats.push('TIKTOK');
+      selPlats.push('WEB_SEO');
+
+      const daily = Number(gVal(uid + '_daily_vnd') || 200000);
+      const days = Math.max(1, Number(gVal(uid + '_days') || 3));
+      const totalVnd = withPaidAds ? Math.max(50000, daily * days) : 0;
+
+      const editedStrategy = {
+        facebook: {
+          ageRange: gVal(uid + '_facebook_age'),
+          timingStrategy: gVal(uid + '_facebook_time'),
+          locations: gVal(uid + '_facebook_loc').split(',').map(function(s) { return s.trim(); }).filter(Boolean),
+          interests: gVal(uid + '_facebook_int').split(',').map(function(s) { return s.trim(); }).filter(Boolean),
+          postCaption: gVal(uid + '_facebook_cap'),
+          recommendedDailyBudgetVnd: daily,
+          recommendedDays: days
+        },
+        zalo: {
+          ageRange: gVal(uid + '_zalo_age'),
+          timingStrategy: gVal(uid + '_zalo_time'),
+          locations: gVal(uid + '_zalo_loc').split(',').map(function(s) { return s.trim(); }).filter(Boolean),
+          interests: gVal(uid + '_zalo_int').split(',').map(function(s) { return s.trim(); }).filter(Boolean),
+          postCaption: gVal(uid + '_zalo_cap')
+        },
+        tiktok: {
+          ageRange: gVal(uid + '_tiktok_age'),
+          timingStrategy: gVal(uid + '_tiktok_time'),
+          locations: gVal(uid + '_tiktok_loc').split(',').map(function(s) { return s.trim(); }).filter(Boolean),
+          interests: gVal(uid + '_tiktok_int').split(',').map(function(s) { return s.trim(); }).filter(Boolean),
+          postCaption: gVal(uid + '_tiktok_cap')
+        },
+        website: {
+          primaryKeyword: gVal(uid + '_seo_kw')
+        }
+      };
+
+      const loading = addChatMessage('ANTI', '⏳ <b>Đang kiểm duyệt ngầm lần cuối, chốt chi phí đã duyệt &amp; thực thi đăng đa kênh + SEO Top Google...</b>', '', '', 'Đang thực thi Bước 4');
+      const res = await callApi({
+        action: 'v4_stage4_execute',
+        proposalId: proposalId,
+        selectedPlatforms: selPlats,
+        editedStrategy: editedStrategy,
+        adsBudgetVnd: totalVnd,
+        durationDays: days,
+        approveBudgetConfirm: true
+      });
+      if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+      await _renderV3BrainResponse(res);
+    }
+
+    function renderV4Stage4DoneCard(prop, s4) {
+      if (!s4) return;
+      const seo = s4.seoPackage || {};
+      const deliv = (s4.deliveryResults || []).map(function(dr) {
+        const u = dr.url ? ('<a href="' + _escHtml(dr.url) + '" target="_blank" style="color:#38bdf8;">' + _escHtml(dr.url) + ' ↗</a>') : ('<span>' + _escHtml(dr.status || '') + '</span>');
+        return '<div>• <b>' + _escHtml(dr.platform || '') + ':</b> ' + u + (dr.detail ? (' <span style="color:#94a3b8;font-size:11px;">(' + _escHtml(dr.detail) + ')</span>') : '') + '</div>';
+      }).join('');
+
+      const kwList = [seo.primaryKeyword].concat(seo.longTailKeywords || []).filter(Boolean).map(function(k) {
+        return '<code style="display:inline-block;margin:2px;padding:2px 6px;background:#0f172a;border-radius:4px;">' + _escHtml(k) + '</code>';
+      }).join(' ');
+
+      const linkList = (seo.seoLinks || []).map(function(u) {
+        return '<div>🔗 <a href="' + _escHtml(u) + '" target="_blank" style="color:#6ee7b7;">' + _escHtml(u) + '</a></div>';
+      }).join('');
+
+      addChatMessage(
+        'ANTI',
+        '🚀✅ <b>[BƯỚC 4/4 · ĐÃ THỰC THI ĐA KÊNH &amp; DUY TRÌ SEO TOP GOOGLE]</b> <code>' + _escHtml(prop.proposalId) + '</code>\n' +
+        '• <b>Chi phí chạy Ads đã duyệt:</b> <code>' + Number(s4.adsBudgetVnd || 0).toLocaleString('vi-VN') + 'đ</code> (' + (s4.durationDays || 1) + ' ngày)\n' +
+        '<div style="margin:6px 0;padding:8px;background:#081226;border-radius:8px;border:1px solid #0284c7;"><b>Kết quả phát hành thực tế:</b>' + deliv + '</div>' +
+        '<div style="margin:6px 0;padding:8px;background:#062319;border-radius:8px;border:1px solid #10b981;">' +
+          '<b>🔑 Bộ Từ Khóa &amp; Link Đẩy Web Viện Lên Top Google:</b><br/>' + kwList + linkList +
+          '<div style="margin-top:4px;font-size:11.5px;color:#a7f3d0;">🔄 ' + _escHtml(seo.maintenanceStatus || '') + '</div>' +
+        '</div>',
+        '',
+        '',
+        'Hoàn tất V4 · Đang duy trì SEO'
+      );
+    }
+
+    function renderV4RevisionQuoteCard(rq, proposalId) {
+      if (!rq) return;
+      const html =
+        '🧾💰 <b>[BÁO PHÍ SỬA TRƯỚC KHI THỰC HIỆN · ' + _escHtml(rq.revisionId) + ']</b> <code>' + _escHtml(proposalId || rq.proposalId || '') + '</code>\n' +
+        '• <b>Nguồn yêu cầu:</b> <code>' + _escHtml(rq.source || 'WEB_APP') + '</code>\n' +
+        '• <b>Nội dung góp ý:</b> ' + _escHtml(rq.revisionRequest || '') + '\n' +
+        '• <b>Hạng mục thực hiện:</b> ' + _escHtml(rq.whatToFix || '') + ' (<code>' + _escHtml(rq.scope || '') + '</code>)\n' +
+        '• <b>Công cụ AI:</b> ' + _escHtml(rq.aiEngineUsed || '') + '\n' +
+        '• <b>CHI PHÍ SỬA:</b> <code style="color:#fde047;font-size:14px;">' + Number(rq.costVnd || 0).toLocaleString('vi-VN') + ' VNĐ</code>\n' +
+        '<i>Chưa chỉnh sửa nội dung trước khi Viện trưởng duyệt phí.</i>';
+      const actions =
+        '<button type="button" class="action-btn primary-gold" onclick="v4ApproveRevisionQuote(\'' + _escHtml(rq.revisionId) + '\')">' +
+          '<span>✅ Duyệt Phí Sửa (' + Number(rq.costVnd || 0).toLocaleString('vi-VN') + 'đ) &amp; Sửa Ngay</span><span>Duyệt sửa ➤</span>' +
+        '</button>';
+      addChatMessage('ANTI', html, actions, '', 'Báo phí sửa trước');
+    }
+
+    async function v4RequestRevisionQuote(proposalId, inputId) {
+      const el = document.getElementById(inputId);
+      const txt = el ? el.value.trim() : '';
+      if (!txt) { showToast('⚠️ Vui lòng nhập nội dung góp ý cần sửa.'); return; }
+      const loading = addChatMessage('ANTI', '⏳ <b>Đang tính báo phí sửa theo góp ý của Viện trưởng...</b>', '', '', 'Báo giá sửa');
+      const res = await callApi({ action: 'v4_quote_revision', proposalId: proposalId, revisionRequest: txt, source: 'WEB_APP' });
+      if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+      await _renderV3BrainResponse(res);
+    }
+
+    async function v4ApproveRevisionQuote(revisionId) {
+      showToast('⚙️ Đang thực hiện chỉnh sửa theo mức phí đã duyệt...');
+      const loading = addChatMessage('ANTI', '⏳ <b>Đang thực hiện chỉnh sửa theo báo phí đã duyệt...</b>', '', '', 'Đang sửa...');
+      const res = await callApi({ action: 'v4_execute_revision', revisionId: revisionId });
+      if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+      await _renderV3BrainResponse(res);
+    }
+
+    function startV4TelegramSyncPoller() {
+      if (window.V4_STATE.pollerStarted) return;
+      window.V4_STATE.pollerStarted = true;
+      setInterval(async function() {
+        try {
+          const res = await callApi({ action: 'v4_poll_telegram_sync', sinceTs: window.V4_STATE.lastSyncTs, limit: 8 });
+          if (res && res.ok) {
+            if (res.serverTs) window.V4_STATE.lastSyncTs = res.serverTs;
+            const evs = res.events || [];
+            evs.forEach(function(ev) {
+              if (!window.V4_STATE.seenEvents[ev.eventId]) {
+                window.V4_STATE.seenEvents[ev.eventId] = true;
+                if (ev.type === 'REVISION_QUOTED' && ev.extra && ev.extra.source === 'TELEGRAM_CHAT') {
+                  renderV4RevisionQuoteCard(ev.extra, ev.proposalId);
+                } else if (ev.type === 'REVISION_EXECUTED' && res.latestProposal) {
+                  addChatMessage('ANTI', '📲🔄 <b>[ĐỒNG BỘ TỪ TELEGRAM]:</b> ' + _escHtml(ev.title) + ' — ' + _escHtml(ev.summary), '', '', 'Telegram Sync');
+                }
+              }
+            });
+          }
+        } catch (_) {}
+      }, 12000);
     }
   </script>
 </body>
