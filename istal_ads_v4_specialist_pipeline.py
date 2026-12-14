@@ -1055,10 +1055,14 @@ def v4_stage3_meta_ai_ad_strategy_and_params(proposal_id, backend_mod, send_tele
         "  }\n"
         "}"
     )
+    fb_live = bool((conns.get("metaFanpage") or conns.get("facebook") or {}).get("live") or (conns.get("facebook") or {}).get("pageLive"))
+    ads_live = bool((conns.get("metaAdsManager") or conns.get("facebook") or {}).get("live") or (conns.get("facebook") or {}).get("adsManagerApi"))
+    zalo_live = bool((conns.get("zalo") or {}).get("live"))
+
     meta_user = (
         f"Sản phẩm vừa tạo: {prop['mediaType']} — Tiêu đề: {fin['headline']}\n"
         f"Tóm tắt kịch bản: {fin['summary']}\nÝ tưởng gốc: {prop['idea']}\n"
-        f"Trạng thái kết nối thật: FB Page Live={conns['facebook']['pageLive']}, Meta Ads API={conns['facebook']['adsManagerApi']}, Zalo OA={conns['zalo']['live']}, Web={WEBSITE_URL}"
+        f"Trạng thái kết nối thật: FB Page Live={fb_live}, Meta Ads API={ads_live}, Zalo OA={zalo_live}, Web={WEBSITE_URL}"
     )
     raw, meta_model = _call_meta_cmo_fast(meta_sys, meta_user, backend_mod)
     parsed = {}
@@ -1071,7 +1075,7 @@ def v4_stage3_meta_ai_ad_strategy_and_params(proposal_id, backend_mod, send_tele
             parsed = {}
 
     plats = parsed.get("platforms") or {}
-    fb = plats.get("facebook") or {
+    fb_default = {
         "channelName": "Facebook Fanpage & Meta Ads",
         "postingMethod": "Đăng Fanpage kèm Media chất lượng cao + Ghim link bài viết khoahocvaphapluat.vn dưới bình luận + Chạy Meta Ads mục tiêu Tin nhắn/Chuyển đổi.",
         "ageRange": "28-55",
@@ -1082,7 +1086,7 @@ def v4_stage3_meta_ai_ad_strategy_and_params(proposal_id, backend_mod, send_tele
         "recommendedDays": 3,
         "postCaption": (camp.get("platforms") or {}).get("facebookFanpage") or fin["headline"],
     }
-    zalo = plats.get("zalo") or {
+    zalo_default = {
         "channelName": "Zalo OA Viện ISTAL & Zalo Ads (0965.498.222)",
         "postingMethod": "Đăng Nhật ký OA + Broadcast + Nút 'Đặt lịch tư vấn miễn phí' trỏ thẳng Zalo 0965.498.222.",
         "ageRange": "30-58",
@@ -1093,7 +1097,7 @@ def v4_stage3_meta_ai_ad_strategy_and_params(proposal_id, backend_mod, send_tele
         "recommendedDays": 3,
         "postCaption": (camp.get("platforms") or {}).get("zalo0965498222") or fin["cta"],
     }
-    tiktok = plats.get("tiktok") or {
+    tiktok_default = {
         "channelName": "TikTok Viện ISTAL",
         "postingMethod": "Khổ 9:16 mở đầu câu hỏi gây chú ý 1.5s + Chữ to dễ đọc + Ghim bình luận Zalo 0965.498.222.",
         "ageRange": "24-45",
@@ -1104,7 +1108,7 @@ def v4_stage3_meta_ai_ad_strategy_and_params(proposal_id, backend_mod, send_tele
         "recommendedDays": 3,
         "postCaption": (camp.get("platforms") or {}).get("tiktokCaption") or f"{fin['headline']} #VienISTAL #0965498222",
     }
-    website = plats.get("website") or {
+    website_default = {
         "channelName": "Website khoahocvaphapluat.vn (SEO Top Google)",
         "postingMethod": "Xuất bản bài chuyên môn chuẩn E-E-A-T nhúng Video/Ảnh + Schema + internal link đẩy Top Google liên tục.",
         "ageRange": "25-60",
@@ -1121,6 +1125,11 @@ def v4_stage3_meta_ai_ad_strategy_and_params(proposal_id, backend_mod, send_tele
             "ts ls nguyễn hoàng thanh lam viện istal",
         ],
     }
+
+    fb = {**fb_default, **(plats.get("facebook") if isinstance(plats.get("facebook"), dict) else {})}
+    zalo = {**zalo_default, **(plats.get("zalo") if isinstance(plats.get("zalo"), dict) else {})}
+    tiktok = {**tiktok_default, **(plats.get("tiktok") if isinstance(plats.get("tiktok"), dict) else {})}
+    website = {**website_default, **(plats.get("website") if isinstance(plats.get("website"), dict) else {})}
 
     san = getattr(backend_mod, "sanitize_public_istal_content", lambda x: x)
     for k_p, p_obj in (("facebook", fb), ("zalo", zalo), ("tiktok", tiktok)):
@@ -1145,10 +1154,10 @@ def v4_stage3_meta_ai_ad_strategy_and_params(proposal_id, backend_mod, send_tele
     rec_total = strategy_pkg["totalRecommendedPaidBudgetVnd"]
     tg_msg = (
         f"🧠 <b>[BƯỚC 3 · AI META HOÀN TẤT CHIẾN LƯỢC &amp; THÔNG SỐ TỪNG KÊNH]</b> <code>[{proposal_id}]</code>\n"
-        f"• <b>Đánh giá sản phẩm:</b> {strategy_pkg['mediaQualityAssessment'][:220]}\n"
-        f"• 📘 <b>Facebook ({fb['ageRange']} tuổi):</b> {str(fb.get('locations',[]))[:120]} · Giờ: {fb.get('timingStrategy','')[:90]} · Ads đề xuất: <code>{int(fb.get('recommendedDailyBudgetVnd',0)):,}đ/ngày</code>\n"
-        f"• 💬 <b>Zalo OA ({zalo['ageRange']} tuổi):</b> {zalo.get('postingMethod','')[:110]} · Giờ: {zalo.get('timingStrategy','')[:80]}\n"
-        f"• 🎵 <b>TikTok ({tiktok['ageRange']} tuổi):</b> {tiktok.get('postingMethod','')[:110]} · Giờ: {tiktok.get('timingStrategy','')[:80]}\n"
+        f"• <b>Đánh giá sản phẩm:</b> {str(strategy_pkg['mediaQualityAssessment'])[:220]}\n"
+        f"• 📘 <b>Facebook ({fb.get('ageRange','28-55')} tuổi):</b> {str(fb.get('locations',[]))[:120]} · Giờ: {str(fb.get('timingStrategy',''))[:90]} · Ads đề xuất: <code>{int(fb.get('recommendedDailyBudgetVnd',0)):,}đ/ngày</code>\n"
+        f"• 💬 <b>Zalo OA ({zalo.get('ageRange','30-58')} tuổi):</b> {str(zalo.get('postingMethod',''))[:110]} · Giờ: {str(zalo.get('timingStrategy',''))[:80]}\n"
+        f"• 🎵 <b>TikTok ({tiktok.get('ageRange','24-45')} tuổi):</b> {str(tiktok.get('postingMethod',''))[:110]} · Giờ: {str(tiktok.get('timingStrategy',''))[:80]}\n"
         f"• 🌐 <b>Website SEO Top Google:</b> Từ khóa <code>{website.get('primaryKeyword','')}</code>\n"
         f"👉 <i>Mời Viện trưởng chọn sửa thông số trên APP hoặc duyệt chạy ngay bên dưới (0đ hữu cơ hoặc ngân sách Ads {rec_total:,}đ):</i>"
     )
@@ -1290,13 +1299,24 @@ def v4_stage4_execute_omnichannel_and_seo(
             "spendPurpose": f"Viện trưởng duyệt Bước 3 ngân sách chạy Ads {ads_budget_vnd:,}đ ({duration_days} ngày) cho {camp['cid']}",
         })
 
-    sel = selected_platforms or ["WEB_SEO", "FB_FANPAGE", "FB_GROUPS", "TIKTOK", "ZALO_OA"]
+    plat_map = {
+        "WEB_SEO": "WEB", "WEB": "WEB",
+        "FB_FANPAGE": "FB", "FB": "FB",
+        "FB_GROUPS": "GROUPS", "GROUPS": "GROUPS",
+        "TIKTOK": "TIKTOK",
+        "ZALO_OA": "ZALO", "ZALO": "ZALO",
+    }
+    raw_sel = selected_platforms or ["WEB", "FB", "GROUPS", "TIKTOK", "ZALO"]
+    sel = list(dict.fromkeys(plat_map.get(str(x).upper(), str(x).upper()) for x in raw_sel))
+    camp["seoKeywordsStr"] = ", ".join([primary_kw] + list(long_tails or [])[:5])
+
     pub_res = backend_mod.publish_pillar1_omnichannel(
         campaign_data=camp,
         selected_platforms=sel,
         cc_list=["1637029382", "8994964946"],
         ads_budget_vnd=ads_budget_vnd,
     )
+    pub_links = pub_res.get("publishedLinks") or pub_res.get("deliveryResults") or []
 
     # Also invoke live Meta Paid Ad Campaign via orchestrator_v2 when budget > 0
     meta_paid_res = None
@@ -1304,9 +1324,11 @@ def v4_stage4_execute_omnichannel_and_seo(
         import istal_orchestrator_v2 as v2
         fb_cfg = plats_cfg.get("facebook") or {}
         fb_post_id = ""
-        for dr in (pub_res.get("deliveryResults") or []):
-            if dr.get("platform") == "FACEBOOK_FANPAGE" and dr.get("postId"):
+        for dr in pub_links:
+            pk = str(dr.get("platformKey") or dr.get("platform") or "").upper()
+            if ("FB" in pk or "FACEBOOK" in pk) and dr.get("postId"):
                 fb_post_id = dr["postId"]
+                break
         targeting = {
             "ageRange": fb_cfg.get("ageRange") or "28-55",
             "geo": ", ".join(fb_cfg.get("locations") or ["TP.HCM, Bình Dương, Đồng Nai"]),
@@ -1326,10 +1348,11 @@ def v4_stage4_execute_omnichannel_and_seo(
 
     web_url = ""
     fb_url = ""
-    for dr in (pub_res.get("deliveryResults") or []):
-        if dr.get("platform") == "WEBSITE_SEO" and dr.get("url"):
+    for dr in pub_links:
+        pk = str(dr.get("platformKey") or dr.get("platform") or "").upper()
+        if ("WEB" in pk or "KHOAHOCVAPHAPLUAT" in pk) and dr.get("url") and not web_url:
             web_url = dr["url"]
-        if dr.get("platform") == "FACEBOOK_FANPAGE" and dr.get("url"):
+        if ("FB" in pk or "FACEBOOK" in pk) and "GROUP" not in pk and dr.get("url") and not fb_url:
             fb_url = dr["url"]
 
     seo_pkg = v4_maintain_seo_top_ranking(proposal_id, primary_kw, long_tails, web_url, backend_mod=backend_mod)
@@ -1342,7 +1365,7 @@ def v4_stage4_execute_omnichannel_and_seo(
         "executedAt": now_vn(),
         "adsBudgetVnd": ads_budget_vnd,
         "durationDays": int(duration_days or 3),
-        "deliveryResults": pub_res.get("deliveryResults") or [],
+        "deliveryResults": pub_links,
         "metaPaidResult": meta_paid_res,
         "liveWebUrl": web_url,
         "liveFbUrl": fb_url,
@@ -1352,8 +1375,8 @@ def v4_stage4_execute_omnichannel_and_seo(
     _save_proposal(prop)
 
     links_lines = "\n".join(
-        f"• <b>{dr.get('platform')}:</b> {dr.get('url') or dr.get('status')} ({dr.get('detail','')[:80]})"
-        for dr in (pub_res.get("deliveryResults") or [])
+        f"• <b>{dr.get('platform')}:</b> {dr.get('url') or dr.get('status')} ({str(dr.get('status') or dr.get('detail') or '')[:80]})"
+        for dr in pub_links
     )
     tg_msg = (
         f"🚀 <b>[BƯỚC 4 · ĐÃ THỰC THI ĐA KÊNH &amp; KÍCH HOẠT SEO TOP GOOGLE]</b> <code>[{proposal_id}]</code>\n"
