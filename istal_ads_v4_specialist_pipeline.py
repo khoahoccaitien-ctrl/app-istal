@@ -327,17 +327,22 @@ def _fetch_real_old_posts_snapshot(backend_mod):
     posts = []
     ledger = _load_json(ADS_LEDGER_PATH, {})
     for camp in (ledger.get("campaigns") or [])[-8:]:
-        plat = camp.get("platforms") or {}
+        if not isinstance(camp, dict):
+            continue
+        raw_plat = camp.get("platforms")
+        plat = raw_plat if isinstance(raw_plat, dict) else {}
+        files_d = camp.get("files") if isinstance(camp.get("files"), dict) else {}
         posts.append({
             "source": "ads_ledger_2026.json",
             "cid": camp.get("cid") or "",
             "createdAt": camp.get("createdAt") or "",
-            "headline": camp.get("headline") or "",
-            "fbExcerpt": str(plat.get("facebookFanpage") or "")[:240],
+            "headline": camp.get("headline") or camp.get("title") or "",
+            "platformsSummary": raw_plat if isinstance(raw_plat, list) else list(plat.keys()),
+            "fbExcerpt": str(plat.get("facebookFanpage") or camp.get("fbText") or camp.get("idea") or "")[:240],
             "zaloExcerpt": str(plat.get("zalo0965498222") or "")[:180],
             "tiktokExcerpt": str(plat.get("tiktokCaption") or "")[:180],
-            "hasVideo": bool((camp.get("files") or {}).get("videoPath")),
-            "spendVnd": int(camp.get("spendVnd") or 0),
+            "hasVideo": bool(files_d.get("videoPath") or camp.get("videoUrl")),
+            "spendVnd": int(camp.get("spendVnd") or camp.get("spend") or 0),
         })
 
     # Optional short probe of live Fanpage posts via Meta Graph API (non-blocking 6s)
