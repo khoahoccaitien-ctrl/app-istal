@@ -1277,7 +1277,7 @@ def v4_stage4_execute_omnichannel_and_seo(
     final_audit = run_silent_4law_compliance_audit(
         title=camp.get("headline") or "",
         body_text=final_blob,
-        author_vendor="GOOGLE",
+        author_vendor="ANTHROPIC",
         backend_mod=backend_mod,
         context_tag="STAGE4_OMNICHANNEL_EXECUTION",
     )
